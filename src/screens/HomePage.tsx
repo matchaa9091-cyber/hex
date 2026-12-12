@@ -197,7 +197,16 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
 
           {/* Ad Banner right below VIP Section and before Ordinary Escorts */}
           <div className="my-8">
-            <NudeTrendsAdBanner />
+            <NudeTrendsAdBanner
+              href="https://ugandaescortshub.com"
+              imageSrc="/escortshub.jpg"
+              imageAlt="Uganda Escorts Hub banner"
+              ariaLabel="Visit Uganda Escorts Hub"
+              eyebrow="Partner Site"
+              title="Uganda Escorts Hub"
+              subtitle="Discover more verified Uganda escorts and listings on Uganda Escorts Hub."
+              ctaText="Visit Site"
+            />
           </div>
 
           {/* OTHER SECTION */}
