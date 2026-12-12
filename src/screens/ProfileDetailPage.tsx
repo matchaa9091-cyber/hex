@@ -239,7 +239,12 @@ const ProfileDetailPage = ({ profileId, initialProfile }: ProfileDetailPageProps
           </div>
 
           {/* Nude Trends Live Cams & Leaks Banner */}
-          <NudeTrendsAdBanner />
+          <NudeTrendsAdBanner
+            ariaLabel="Nude Trends"
+            imageAlt="Nude Trends banner"
+            showTextOverlay={false}
+            imageMode="contain"
+          />
         </div>
       </div>
 
