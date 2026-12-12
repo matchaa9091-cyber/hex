@@ -201,11 +201,9 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
               href="https://ugandaescortshub.com"
               imageSrc="/escortshub.jpg"
               imageAlt="Uganda Escorts Hub banner"
-              ariaLabel="Visit Uganda Escorts Hub"
-              eyebrow="Partner Site"
-              title="Uganda Escorts Hub"
-              subtitle="Discover more verified Uganda escorts and listings on Uganda Escorts Hub."
-              ctaText="Visit Site"
+              ariaLabel="Uganda Escorts Hub"
+              showTextOverlay={false}
+              imageMode="contain"
             />
           </div>
 
