@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MapPin, HelpCircle, Menu, ChevronDown, ChevronRight, UserPlus, Star, Send, Edit3, Flame, Info, Sparkles, Building2 } from "lucide-react";
+import { Home, HelpCircle, UserPlus, Star, Send, Edit3, Flame, Info, Sparkles, Building2 } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -22,49 +22,10 @@ import { ChristmasLogo } from "@/components/ChristmasLogo";
 import { ChristmasHeaderBanner } from "@/components/ChristmasHeaderBanner";
 import { PasscodeModal } from "@/components/profiles/PasscodeModal";
 
-const kampalaAreas = [
-  // Top Active Hubs (verified resident companions)
-  "Kawempe", "Kasubi", "Kyanja", "Mengo", "Bukoto", "Makindye",
-  "Munyonyo", "Rubaga", "Salaama Rd", "Kisaasi", "Makerere", "Kololo",
-  "Ntinda", "Bwaise", "Kalerwe", "Kansanga", "Masanafu", "Najjanankumbi",
-  "Namasuba", "Nankulabye", "Ndejje", "Nsambya", "Old Kampala", "Kira", "Zana",
-  // Prime Suburbs
-  "Banda", "Bugolobi", "Bukesa", "Bunamwaya", "Bunga", "Busega", "Buwate",
-  "Buziga", "Central", "Ggaba", "Kabalagala", "Kabowa", "Kampala Town",
-  "Kamwokya", "Kanyanya", "Katooke", "Kazo", "Kibuli", "Kireka", "Kirinnya",
-  "Kisugu", "Kitintale", "Kiwatule", "Komamboga", "Kulambiro", "Kyaliwajjala",
-  "Kyambogo", "Kyebando", "Lubaga", "Lugala", "Lugogo", "Lungujja", "Luzira",
-  "Masajja", "Mawanda Road", "Mbuya", "Mpererwe", "Mulago", "Mutundwe",
-  "Mutungo", "Muyenga", "Naalya", "Nabulagala", "Nabweru", "Naguru", "Najjera",
-  "Nakasero", "Nakawa", "Namirembe", "Namungoona", "Namuwongo",
-  "Nateete", "Nkuba", "Sir Apollo Kagwa", "Wandegeya"
-];
-
-const locations = [
-  { name: "Kampala", path: "/escorts-in/kampala", hasSubmenu: true, submenu: kampalaAreas },
-  { name: "Entebbe", path: "/escorts-in/entebbe" },
-  { name: "Mukono", path: "/escorts-in/mukono" },
-  { name: "Jinja", path: "/escorts-in/jinja" },
-  { name: "Mbarara", path: "/escorts-in/mbarara" },
-  { name: "Fort Portal", path: "/escorts-in/fort-portal" },
-  { name: "Arua", path: "/escorts-in/arua" },
-  { name: "Wakiso", path: "/escorts-in/wakiso" },
-  { name: "Gulu", path: "/escorts-in/gulu" },
-  { name: "Masaka", path: "/escorts-in/masaka" },
-  { name: "Mbale", path: "/escorts-in/mbale" },
-  { name: "Tororo", path: "/escorts-in/tororo" },
-  { name: "Lira", path: "/escorts-in/lira" },
-  { name: "Hoima", path: "/escorts-in/hoima" },
-  { name: "Kasese", path: "/escorts-in/kasese" },
-  { name: "Soroti", path: "/escorts-in/soroti" },
-  { name: "Kabale", path: "/escorts-in/kabale" },
-];
-
 interface MainItem {
   title: string;
   path: string;
   icon: any;
-  children?: typeof locations;
   isEditAction?: boolean;
 }
 
@@ -73,7 +34,6 @@ const mainItems: MainItem[] = [
   { title: "VIP Escorts", path: "/vip", icon: Star },
   { title: "Spas", path: "/spas", icon: Sparkles },
   { title: "Escort Agencies", path: "/escorts-agency", icon: Building2 },
-  { title: "Locations", path: "/escorts-in", icon: MapPin, children: locations },
   { title: "About", path: "/about", icon: Info },
   { title: "FAQ", path: "/faq", icon: HelpCircle },
   { title: "Become an escort", path: "/become-escort", icon: UserPlus },
@@ -82,8 +42,6 @@ const mainItems: MainItem[] = [
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const [isLocationExpanded, setIsLocationExpanded] = useState(false);
-  const [expandedLocation, setExpandedLocation] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPasscodeModalOpen, setIsPasscodeModalOpen] = useState(false);
 
@@ -92,14 +50,6 @@ export function AppSidebar() {
       return pathname === path;
     }
     return pathname.startsWith(path);
-  };
-
-  const toggleLocationExpansion = (locationName: string) => {
-    if (expandedLocation === locationName) {
-      setExpandedLocation(null);
-    } else {
-      setExpandedLocation(locationName);
-    }
   };
 
   const DesktopSidebar = () => (
@@ -117,87 +67,33 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {mainItems.map((item) => (
-                <div key={item.title}>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={!item.isEditAction && isPathActive(item.path)}
-                      onClick={(e) => {
-                        if (item.isEditAction) {
-                          e.preventDefault();
-                          setIsPasscodeModalOpen(true);
-                          return;
-                        }
-                        if (item.title === "Locations") {
-                          setIsLocationExpanded(!isLocationExpanded);
-                        }
-                      }}
-                    >
-                      {item.isEditAction ? (
-                        <button
-                          type="button"
-                          className="flex items-center w-full text-left font-medium text-pink-400 hover:text-pink-300 transition-colors"
-                        >
-                          <item.icon className="mr-2 h-4 w-4 text-pink-400" />
-                          <span>{item.title}</span>
-                        </button>
-                      ) : item.title === "Locations" ? (
-                        <div className="flex items-center w-full">
-                          <item.icon className="mr-2 h-4 w-4" />
-                          <span>{item.title}</span>
-                        </div>
-                      ) : (
-                        <Link href={item.path} className="flex items-center w-full">
-                          <item.icon className="mr-2 h-4 w-4" />
-                          <span>{item.title}</span>
-                        </Link>
-                      )}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  
-                  {item.children && isLocationExpanded && (
-                    <div className="ml-6 space-y-1 mt-1">
-                      {item.children.map((child) => (
-                        <div key={child.name}>
-                          {child.hasSubmenu ? (
-                            <div className="space-y-1">
-                              <div 
-                               className="flex items-center cursor-pointer text-sm py-1 hover:text-primary"
-                                onClick={() => toggleLocationExpansion(child.name)}
-                              >
-                                {expandedLocation === child.name ? 
-                                  <ChevronDown className="h-3 w-3 mr-1 text-primary" /> : 
-                                  <ChevronRight className="h-3 w-3 mr-1" />
-                                }
-                                <span className={expandedLocation === child.name ? "text-primary" : ""}>{child.name}</span>
-                              </div>
-                              
-                              {expandedLocation === child.name && child.submenu && (
-                                <div className="ml-4 space-y-1">
-                                  {child.submenu.map((area) => (
-                                    <Link 
-                                      key={area} 
-                                      href={`/escorts-in/kampala/${area.toLowerCase().replace(/ /g, '-')}`}
-                                      className="block text-xs py-1 hover:text-primary"
-                                    >
-                                      {area}
-                                    </Link>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <SidebarMenuItem>
-                              <SidebarMenuButton asChild isActive={isPathActive(child.path)}>
-                                <Link href={child.path}>{child.name}</Link>
-                              </SidebarMenuButton>
-                            </SidebarMenuItem>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={!item.isEditAction && isPathActive(item.path)}
+                    onClick={(e) => {
+                      if (item.isEditAction) {
+                        e.preventDefault();
+                        setIsPasscodeModalOpen(true);
+                      }
+                    }}
+                  >
+                    {item.isEditAction ? (
+                      <button
+                        type="button"
+                        className="flex items-center w-full text-left font-medium text-pink-400 hover:text-pink-300 transition-colors"
+                      >
+                        <item.icon className="mr-2 h-4 w-4 text-pink-400" />
+                        <span>{item.title}</span>
+                      </button>
+                    ) : (
+                      <Link href={item.path} className="flex items-center w-full">
+                        <item.icon className="mr-2 h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    )}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -300,69 +196,6 @@ export function AppSidebar() {
                         <item.icon className="mr-2 h-5 w-5 text-pink-400" />
                         <span>{item.title}</span>
                       </button>
-                    ) : item.title === "Locations" ? (
-                      <>
-                        <button
-                          onClick={() => setIsLocationExpanded(!isLocationExpanded)}
-                          className={cn(
-                            "flex items-center w-full p-2 rounded-md",
-                            isPathActive(item.path) ? "bg-primary text-primary-foreground" : "hover:bg-muted"
-                          )}
-                        >
-                          <item.icon className="mr-2 h-5 w-5" />
-                          <span>{item.title}</span>
-                        </button>
-                        {isLocationExpanded && (
-                          <div className="ml-6 space-y-1 mt-1">
-                            {locations.map((city) => (
-                              <div key={city.name} className="rounded-md">
-                                {city.hasSubmenu ? (
-                                  <div>
-                                    <div 
-                                      className="flex items-center p-2 hover:bg-muted rounded-md cursor-pointer"
-                                      onClick={() => toggleLocationExpansion(city.name)}
-                                    >
-                                      {expandedLocation === city.name ? 
-                                        <ChevronDown className="h-4 w-4 mr-1 text-primary" /> : 
-                                        <ChevronRight className="h-4 w-4 mr-1" />
-                                      }
-                                      <span className={expandedLocation === city.name ? "text-primary" : ""}>
-                                        {city.name}
-                                      </span>
-                                    </div>
-                                    
-                                    {expandedLocation === city.name && city.submenu && (
-                                      <div className="ml-6 space-y-1 mt-1 max-h-[250px] overflow-y-auto">
-                                        {city.submenu.map((area) => (
-                                          <Link
-                                            key={area}
-                                            href={`/escorts-in/kampala/${area.toLowerCase().replace(/ /g, '-')}`}
-                                            className="block p-1 text-sm hover:text-primary"
-                                            onClick={() => setIsMobileMenuOpen(false)}
-                                          >
-                                            {area}
-                                          </Link>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                ) : (
-                                  <Link
-                                    href={city.path}
-                                    className={cn(
-                                      "flex items-center p-2 rounded-md",
-                                      isPathActive(city.path) ? "bg-primary/80 text-primary-foreground" : "hover:bg-muted"
-                                    )}
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                  >
-                                    {city.name}
-                                  </Link>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </>
                     ) : (
                       <Link
                         href={item.path}
