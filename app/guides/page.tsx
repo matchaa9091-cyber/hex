@@ -54,7 +54,7 @@ const Page = () => (
           <li><Link href="/price-guide" prefetch={false} className="text-sm text-pink-300 hover:underline">Rates &amp; booking guide</Link></li>
           <li><Link href="/reviews" prefetch={false} className="text-sm text-pink-300 hover:underline">Reviews &amp; trust</Link></li>
           <li><Link href="/faq" prefetch={false} className="text-sm text-pink-300 hover:underline">Frequently asked questions</Link></li>
-          <li><Link href="/escorts-in" prefetch={false} className="text-sm text-pink-300 hover:underline">Browse all profiles</Link></li>
+          <li><Link href="/" prefetch={false} className="text-sm text-pink-300 hover:underline">Browse all profiles</Link></li>
         </ul>
       </div>
     </div>

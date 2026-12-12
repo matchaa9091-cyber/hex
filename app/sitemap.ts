@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 import { staticProfiles } from '@/data/staticProfiles';
 import { fetchAllProfiles } from '@/data/allProfiles';
-import { CITY_AREAS, KAMPALA_AREAS } from '@/lib/locationMatcher';
+import { CITY_AREAS, KAMPALA_AREAS, locationMatches } from '@/lib/locationMatcher';
 import { CITY_SEO } from '@/data/locationSeo';
 import { CATEGORY_SLUGS, categoryPath } from '@/data/categorySeo';
 import { getProfileType } from '@/lib/profile-type';
@@ -111,7 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/faq`, lastModified: new Date(STATIC_LASTMOD.faq), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/become-escort`, lastModified: new Date(STATIC_LASTMOD.becomeEscort), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/vip`, lastModified: profileDrivenLastMod(STATIC_LASTMOD.vip), changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${BASE_URL}/escorts-in`, lastModified: profileDrivenLastMod(STATIC_LASTMOD.escortsIn), changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${BASE_URL}/escorts-in`, lastModified: profileDrivenLastMod(STATIC_LASTMOD.escortsIn), changeFrequency: 'daily', priority: 0.85 },
     { url: `${BASE_URL}/spas`, lastModified: profileTypeLastMod('spa', STATIC_LASTMOD.spas), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${BASE_URL}/escorts-agency`, lastModified: profileTypeLastMod('agency', STATIC_LASTMOD.agencies), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${BASE_URL}/directory`, lastModified: new Date(STATIC_LASTMOD.guides), changeFrequency: 'weekly', priority: 0.9 },
@@ -132,12 +132,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  const activeCities = new Set<string>();
-  const activeSuburbs = new Set<string>();
   const activeCategoryCities = new Set<string>();
   const profileUrlMap = new Map<string, MetadataRoute.Sitemap[number]>();
-  const locationLastMod = new Map<string, string>();
-  const suburbLastMod = new Map<string, string>();
   const categoryLastMod = new Map<string, string>();
 
   activeProfiles.forEach(p => {
@@ -146,13 +142,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!profileLoc) return;
 
     let matchedCity = '';
-    let matchedSuburb = '';
 
-    // Check Kampala Suburbs first
-    const foundSuburb = kampalaSuburbs.find(sub => profileLoc.includes(sub) || sub.includes(profileLoc));
+    // Check Kampala Suburbs first (includes phonetic/spelling aliases like kisasi -> kisaasi)
+    const foundSuburb = kampalaSuburbs.find(
+      (sub) => profileLoc.includes(sub) || sub.includes(profileLoc) || locationMatches(profileLoc, sub)
+    );
     if (foundSuburb) {
       matchedCity = 'kampala';
-      matchedSuburb = foundSuburb;
+      // Keep legacy kisasi -> kisaasi normalization for category routes.
+      if (/\bkisasi\b|\bkisaasi\b/i.test(profileLoc)) {
+        if (p.is_vip || p.isVip || p.is_pinned || p.isPinned) {
+          activeCategoryCities.add('vip-escorts-in/kisaasi');
+          categoryLastMod.set(
+            'vip-escorts-in/kisaasi',
+            later(categoryLastMod.get('vip-escorts-in/kisaasi') || FALLBACK_LASTMOD, profileLastMod)
+          );
+        }
+      }
     } else {
       // Check other cities against their known suburbs/aliases.
       const foundCity = cities.find((c) => {
@@ -166,15 +172,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       } else {
         matchedCity = slugify(profileLoc);
       }
-    }
-
-    if (matchedCity) {
-      activeCities.add(matchedCity);
-      locationLastMod.set(matchedCity, later(locationLastMod.get(matchedCity) || FALLBACK_LASTMOD, profileLastMod));
-    }
-    if (matchedSuburb) {
-      activeSuburbs.add(matchedSuburb);
-      suburbLastMod.set(matchedSuburb, later(suburbLastMod.get(matchedSuburb) || FALLBACK_LASTMOD, profileLastMod));
     }
 
     // Build categories for this profile
@@ -211,32 +208,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   });
 
-  // 3. Active Location Pages. Curated cities with shared editorial content are
-  // always included, even when no profile is currently based there, because
-  // they are legitimate travel/outcall landing pages.
-  const curatedCities = new Set(
-    Object.keys(CITY_SEO).map((key) => key.replace(/\s+/g, '-'))
-  );
-  const sitemapCities = new Set<string>([
-    ...Array.from(activeCities),
-    ...Array.from(curatedCities),
-  ]);
-  const locationUrls: MetadataRoute.Sitemap = Array.from(sitemapCities).map(city => ({
-    url: `${BASE_URL}/escorts-in/${city}`,
-    lastModified: new Date(locationLastMod.get(city) || STATIC_LASTMOD.escortsIn),
-    changeFrequency: 'daily',
-    priority: 0.95,
-  }));
-
-  // 4. Active Suburb Pages
-  const suburbUrls: MetadataRoute.Sitemap = Array.from(activeSuburbs).map(suburb => ({
-    url: `${BASE_URL}/escorts-in/kampala/${slugify(suburb)}`,
-    lastModified: new Date(suburbLastMod.get(suburb) || FALLBACK_LASTMOD),
-    changeFrequency: 'daily',
-    priority: 0.9,
-  }));
-
-  // 5. Active Category Pages
+  // 3. Active Category Pages
   const categoryUrls: MetadataRoute.Sitemap = Array.from(activeCategoryCities).map(path => ({
     url: `${BASE_URL}/${path}`,
     lastModified: new Date(categoryLastMod.get(path) || FALLBACK_LASTMOD),
@@ -246,9 +218,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const profileUrls = Array.from(profileUrlMap.values());
 
-  // Expose the full directory structure. These are real, indexable pages with
-  // unique titles, local copy and live listings; the directory page links to
-  // all of them so crawlers can discover them from a single place.
+  // Expose category landing pages (category routes remain distinct from /escorts-in/).
   const allCitySlugs = Array.from(new Set(Object.keys(CITY_AREAS).map(slugify)));
   const allSuburbSlugs = Array.from(new Set(kampalaSuburbs.map(slugify))).filter(Boolean);
   const focusSuburbs = [
@@ -257,18 +227,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'old-kampala', 'namugongo', 'kiwatule', 'makerere', 'bukoto', 'kitende',
   ].filter((slug) => allSuburbSlugs.includes(slug));
 
-  const directoryCityUrls: MetadataRoute.Sitemap = allCitySlugs.map((city) => ({
-    url: `${BASE_URL}/escorts-in/${city}`,
-    lastModified: new Date(STATIC_LASTMOD.escortsIn),
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }));
-  const directorySuburbUrls: MetadataRoute.Sitemap = allSuburbSlugs.map((suburb) => ({
-    url: `${BASE_URL}/escorts-in/kampala/${suburb}`,
-    lastModified: new Date(STATIC_LASTMOD.escortsIn),
-    changeFrequency: 'weekly',
-    priority: 0.75,
-  }));
   const directoryCategoryUrls: MetadataRoute.Sitemap = [
     ...CATEGORY_SLUGS.flatMap((category) =>
       allCitySlugs.map((city) => ({
@@ -290,12 +248,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const all = [
     ...staticPages,
-    ...locationUrls,
-    ...suburbUrls,
     ...categoryUrls,
     ...profileUrls,
-    ...directoryCityUrls,
-    ...directorySuburbUrls,
     ...directoryCategoryUrls,
   ];
   const seenUrls = new Set<string>();

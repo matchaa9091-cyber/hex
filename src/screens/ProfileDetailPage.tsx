@@ -12,6 +12,7 @@ import { PhotoList } from "@/components/photos/PhotoList";
 import { useEffect, useState } from "react";
 import { ProfileType } from "@/types/profile";
 import { getProfileType } from "@/lib/profile-type";
+
 import { slugify } from "@/lib/utils";
 import { ProfileEditModal } from "@/components/profiles/ProfileEditModal";
 import { NudeTrendsAdBanner } from "@/components/ads/NudeTrendsAdBanner";
@@ -231,8 +232,8 @@ const ProfileDetailPage = ({ profileId, initialProfile }: ProfileDetailPageProps
           </div>
           <div className="mt-6 text-center">
             <Button variant="outline" asChild size="sm">
-              <Link href={`/escorts-in/${(profile.location || '').toLowerCase()}`}>
-                See all {profile.location} Escorts
+              <Link href="/">
+                Browse all escorts
               </Link>
             </Button>
           </div>

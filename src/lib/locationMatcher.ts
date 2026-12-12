@@ -201,7 +201,8 @@ export const AREA_ALIASES: Record<string, string[]> = {
   gayaza: ["gayaza", "gayaza road"],
   "gayaza road": ["gayaza", "gayaza road"],
   kanyanya: ["kanyanya", "kanyanya bahai", "bahai road", "bahai"],
-  kisaasi: ["kisaasi", "kisaasi bukoto", "bukoto road", "kisaasi bukoto road"],
+  kisaasi: ["kisaasi", "kisasi", "kisaasi bukoto", "bukoto road", "kisaasi bukoto road"],
+  kisasi: ["kisaasi", "kisasi"],
   bukoto: ["bukoto", "kisaasi bukoto", "bukoto road", "kisaasi bukoto road"],
   salaama: ["salaama", "salaama rd"],
   "salaama rd": ["salaama", "salaama rd"],
@@ -423,4 +424,52 @@ export function matchProfilesByLocation(
     matchType: "all",
     locationDisplayName: "All Locations",
   };
+}
+
+/**
+ * Resolve a free-form profile location string (e.g. "Kisasi", "Kyanja , Kisaasi",
+ * "Fort Portal Town", "Kampala town ") to a valid canonical /escorts-in/<slug> path segment.
+ */
+export function resolveCanonicalLocationPath(rawLocation?: string | null): string {
+  const norm = normalizeLocation(rawLocation);
+  if (!norm) return "kampala";
+
+  const canonicalAlias = (term: string): string => {
+    if (term === "kisasi") return "kisaasi";
+    if (term === "makyindye") return "makindye";
+    if (term === "lubaga") return "rubaga";
+    if (term === "gaba") return "ggaba";
+    if (term === "buwate") return "buwaate";
+    if (term === "kiwaatule") return "kiwatule";
+    if (term === "nakulabye" || term === "naakulabye") return "nankulabye";
+    return term;
+  };
+
+  for (const area of KAMPALA_AREAS) {
+    if (area === "kampala") continue;
+    if (wordBoundaryMatch(norm, area)) {
+      const slug = canonicalAlias(area).replace(/\s+/g, "-");
+      return `kampala/${slug}`;
+    }
+  }
+
+  for (const [aliasKey] of Object.entries(AREA_ALIASES)) {
+    if (wordBoundaryMatch(norm, aliasKey)) {
+      const mapped = canonicalAlias(aliasKey);
+      if (KAMPALA_AREAS.includes(mapped)) {
+        return `kampala/${mapped.replace(/\s+/g, "-")}`;
+      }
+      if (CITY_AREAS[mapped]) {
+        return mapped.replace(/\s+/g, "-");
+      }
+    }
+  }
+
+  for (const [cityKey, areas] of Object.entries(CITY_AREAS)) {
+    if (areas.some((area) => wordBoundaryMatch(norm, area))) {
+      return cityKey.replace(/\s+/g, "-");
+    }
+  }
+
+  return "kampala";
 }

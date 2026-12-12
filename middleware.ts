@@ -1,13 +1,28 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+function resolveCanonicalPath(pathname: string): string {
+  // Consolidate all /escorts-in SEO to the homepage.
+  if (pathname === '/escorts-in' || pathname === '/escorts-in/' || pathname.startsWith('/escorts-in/')) {
+    return '/';
+  }
+
+  // Permanently redirect misspelled "kisasi" location URLs to "kisaasi"
+  return pathname.replace(
+    /^(\/(?:(?:thick|slim|curvy|vip|massage)-escorts-in|category\/(?:thick|slim|curvy|vip|massage))(?:\/kampala)?)\/kisasi\/?$/i,
+    '$1/kisaasi'
+  );
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host') || '';
 
+  const canonicalPath = resolveCanonicalPath(pathname);
+
   // 1. Domain Migration: Force redirect from ANY .xyz variant to .com
   if (host.includes('hexescortsug.xyz')) {
-    const newUrl = new URL(pathname, 'https://www.hexescortsug.com');
+    const newUrl = new URL(canonicalPath, 'https://www.hexescortsug.com');
     request.nextUrl.searchParams.forEach((value, key) => {
       newUrl.searchParams.set(key, value);
     });
@@ -16,7 +31,16 @@ export function middleware(request: NextRequest) {
 
   // 2. WWW Canonical Enforcement (force hexescortsug.com -> www.hexescortsug.com)
   if (host === 'hexescortsug.com') {
-    const newUrl = new URL(pathname, 'https://www.hexescortsug.com');
+    const newUrl = new URL(canonicalPath, 'https://www.hexescortsug.com');
+    request.nextUrl.searchParams.forEach((value, key) => {
+      newUrl.searchParams.set(key, value);
+    });
+    return NextResponse.redirect(newUrl, 301);
+  }
+
+  // Consolidate standalone /escorts-in -> / and misspelled /kisasi -> /kisaasi
+  if (canonicalPath !== pathname) {
+    const newUrl = new URL(canonicalPath, request.url);
     request.nextUrl.searchParams.forEach((value, key) => {
       newUrl.searchParams.set(key, value);
     });
@@ -28,10 +52,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/hx-ctrl-7k9', request.url));
   }
 
-  // SEO Redirect: Old /location/ routes to new /escorts-in/ routes
-  if (pathname.startsWith('/location/')) {
-    const newPath = pathname.replace('/location/', '/escorts-in/');
-    return NextResponse.redirect(new URL(newPath, request.url), 301);
+  // SEO Redirect: Old /location/ routes consolidated to homepage
+  if (pathname === '/location' || pathname === '/location/' || pathname.startsWith('/location/')) {
+    return NextResponse.redirect(new URL('/', request.url), 301);
   }
 
   const res = NextResponse.next();

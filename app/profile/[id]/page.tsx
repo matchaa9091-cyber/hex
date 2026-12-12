@@ -51,7 +51,11 @@ export async function generateMetadata(
   const profile = await fetchProfileById(id);
 
   if (!profile) {
-    return { title: 'Profile Not Found | Escorts UG' };
+    return {
+      title: 'Profile Not Found | Hex Escorts UG',
+      robots: { index: false, follow: false },
+      alternates: { canonical: null },
+    };
   }
 
   const seo = getProfileSeo(profile);
@@ -76,19 +80,20 @@ export default async function Page({ params }: Props) {
   
   const profile = await fetchProfileById(id);
 
-  // SEO Optimization: If accessed via ID instead of Slug, redirect to Slug
-  if (profile) {
-    const profileSlug = slugify(profile.name);
-    if (id !== profileSlug && id !== profile.id) {
-       permanentRedirect(`/profile/${profileSlug}`);
-    } else if (id === profile.id && id !== profileSlug) {
-       permanentRedirect(`/profile/${profileSlug}`);
-    }
+  if (!profile) {
+    notFound();
   }
 
-  const profileSlug = profile ? slugify(profile.name) : slugify(id);
+  // SEO Optimization: If accessed via ID instead of Slug, redirect to Slug
+  const profileSlug = slugify(profile.name);
+  if (id !== profileSlug && id !== profile.id) {
+     permanentRedirect(`/profile/${profileSlug}`);
+  } else if (id === profile.id && id !== profileSlug) {
+     permanentRedirect(`/profile/${profileSlug}`);
+  }
+
   const canonicalUrl = `https://www.hexescortsug.com/profile/${profileSlug}`;
-  const seo = profile ? getProfileSeo(profile) : null;
+  const seo = getProfileSeo(profile);
   const jsonLd = profile && seo ? {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -112,15 +117,15 @@ export default async function Page({ params }: Props) {
     }
   } : null;
 
-  const breadcrumbItems = seo
-    ? [
-        { label: seo.page.breadcrumb, href: seo.page.path },
-        { label: profile ? profile.name : id, href: `/profile/${profileSlug}`, current: true },
-      ]
-    : [
-        { label: "Escorts in Uganda", href: "/escorts-in" },
-        { label: id, href: `/profile/${profileSlug}`, current: true },
-      ];
+  const breadcrumbItems =
+    seo && seo.page.path !== "/"
+      ? [
+          { label: seo.page.breadcrumb, href: seo.page.path },
+          { label: profile ? profile.name : id, href: `/profile/${profileSlug}`, current: true },
+        ]
+      : [
+          { label: profile ? profile.name : id, href: `/profile/${profileSlug}`, current: true },
+        ];
 
   return (
     <main

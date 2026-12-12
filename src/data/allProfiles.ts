@@ -287,6 +287,22 @@ export const fetchProfileById = cache(async (id: string): Promise<ProfileType | 
     console.error("Direct D1 query in fetchProfileById failed:", err);
   }
 
+  // 3. Fallback to cached active profiles and compare using slugify() so names
+  // with emojis, trailing whitespace, or punctuation (e.g. "Angelina❤️", "Amanda💦💦💦")
+  // still resolve cleanly by their canonical slug.
+  try {
+    const allProfiles = await fetchAllProfiles();
+    const matched = allProfiles.find((p) => {
+      if (String(p.id) === id) return true;
+      const nameLower = (p.name || "").toLowerCase().trim();
+      if (nameLower === normalizedTarget || nameLower === id) return true;
+      return Boolean(targetSlug) && slugify(p.name || "") === targetSlug;
+    });
+    if (matched) return matched;
+  } catch (err) {
+    console.error("Slug lookup fallback in fetchProfileById failed:", err);
+  }
+
   return null;
 });
 

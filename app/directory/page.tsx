@@ -102,18 +102,18 @@ export default async function DirectoryPage() {
     },
     {
       title: `Cities (${cities.length})`,
-      intro: "City hubs with local introduction, FAQs and all companions available in or travelling to each city.",
+      intro: "Browse verified companions across Uganda from the homepage directory.",
       links: cities.map((city) => ({
         label: city.replace(/\b\w/g, (c) => c.toUpperCase()),
-        href: `/escorts-in/${city}`,
+        href: `/`,
       })),
     },
     {
       title: `Kampala neighbourhoods (${suburbs.length})`,
-      intro: "Greater Kampala areas, each with local listings and links to nearby neighbourhoods.",
+      intro: "Browse Kampala neighbourhood companions from the homepage directory.",
       links: suburbs.map((suburb) => ({
         label: suburb.replace(/\b\w/g, (c) => c.toUpperCase()),
-        href: `/escorts-in/kampala/${suburb}`,
+        href: `/`,
       })),
     },
     {
@@ -177,7 +177,6 @@ export default async function DirectoryPage() {
             <Link href="/price-guide" prefetch={false} className="text-pink-300 hover:underline">Rates &amp; booking</Link>
             <Link href="/reviews" prefetch={false} className="text-pink-300 hover:underline">Reviews &amp; trust</Link>
             <Link href="/faq" prefetch={false} className="text-pink-300 hover:underline">FAQ</Link>
-            <Link href="/escorts-in" prefetch={false} className="text-pink-300 hover:underline">Location hub</Link>
             {profileTypeLinks.map((link) => (
               <Link key={link.href} href={link.href} prefetch={false} className="text-pink-300 hover:underline">{link.label}</Link>
             ))}

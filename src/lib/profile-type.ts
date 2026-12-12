@@ -68,7 +68,7 @@ export const PROFILE_TYPE_PAGES: Record<
   }
 > = {
   escort: {
-    path: "/escorts-in",
+    path: "/",
     breadcrumb: "Escorts in Uganda",
     title: "Escorts in Uganda | Verified Kampala Companions",
     description:

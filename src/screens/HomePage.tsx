@@ -15,39 +15,39 @@ import { HOME_FAQS } from "@/data/homeFaqs";
 
 const PAGE_SIZE = 10;
 const cities = [
-  { name: "Kampala", path: "/escorts-in/kampala" },
-  { name: "Entebbe", path: "/escorts-in/entebbe" },
-  { name: "Mukono", path: "/escorts-in/mukono" },
-  { name: "Jinja", path: "/escorts-in/jinja" },
-  { name: "Mbarara", path: "/escorts-in/mbarara" },
-  { name: "Fort Portal", path: "/escorts-in/fort-portal" },
-  { name: "Arua", path: "/escorts-in/arua" },
-  { name: "Wakiso", path: "/escorts-in/wakiso" },
-  { name: "Gulu", path: "/escorts-in/gulu" },
-  { name: "Masaka", path: "/escorts-in/masaka" },
-  { name: "Mbale", path: "/escorts-in/mbale" },
-  { name: "Tororo", path: "/escorts-in/tororo" },
-  { name: "Lira", path: "/escorts-in/lira" },
-  { name: "Hoima", path: "/escorts-in/hoima" },
-  { name: "Kasese", path: "/escorts-in/kasese" },
-  { name: "Soroti", path: "/escorts-in/soroti" },
-  { name: "Kabale", path: "/escorts-in/kabale" },
+  { name: "Kampala", path: "/" },
+  { name: "Entebbe", path: "/" },
+  { name: "Mukono", path: "/" },
+  { name: "Jinja", path: "/" },
+  { name: "Mbarara", path: "/" },
+  { name: "Fort Portal", path: "/" },
+  { name: "Arua", path: "/" },
+  { name: "Wakiso", path: "/" },
+  { name: "Gulu", path: "/" },
+  { name: "Masaka", path: "/" },
+  { name: "Mbale", path: "/" },
+  { name: "Tororo", path: "/" },
+  { name: "Lira", path: "/" },
+  { name: "Hoima", path: "/" },
+  { name: "Kasese", path: "/" },
+  { name: "Soroti", path: "/" },
+  { name: "Kabale", path: "/" },
 ];
 
 const kampalaHotspots = [
-  { name: "Kawempe", path: "/escorts-in/kampala/kawempe" },
-  { name: "Kasubi", path: "/escorts-in/kampala/kasubi" },
-  { name: "Kyanja", path: "/escorts-in/kampala/kyanja" },
-  { name: "Mengo", path: "/escorts-in/kampala/mengo" },
-  { name: "Bukoto", path: "/escorts-in/kampala/bukoto" },
-  { name: "Makindye", path: "/escorts-in/kampala/makindye" },
-  { name: "Munyonyo", path: "/escorts-in/kampala/munyonyo" },
-  { name: "Rubaga", path: "/escorts-in/kampala/rubaga" },
-  { name: "Salaama", path: "/escorts-in/kampala/salaama" },
-  { name: "Kisaasi", path: "/escorts-in/kampala/kisaasi" },
-  { name: "Makerere", path: "/escorts-in/kampala/makerere" },
-  { name: "Kololo", path: "/escorts-in/kampala/kololo" },
-  { name: "Ntinda", path: "/escorts-in/kampala/ntinda" },
+  { name: "Kawempe", path: "/" },
+  { name: "Kasubi", path: "/" },
+  { name: "Kyanja", path: "/" },
+  { name: "Mengo", path: "/" },
+  { name: "Bukoto", path: "/" },
+  { name: "Makindye", path: "/" },
+  { name: "Munyonyo", path: "/" },
+  { name: "Rubaga", path: "/" },
+  { name: "Salaama", path: "/" },
+  { name: "Kisaasi", path: "/" },
+  { name: "Makerere", path: "/" },
+  { name: "Kololo", path: "/" },
+  { name: "Ntinda", path: "/" },
 ];
 
 interface HomePageProps {
@@ -89,19 +89,14 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
               <span className="text-left inline-block bg-gradient-to-r from-pink-400 via-rose-400 to-pink-500 bg-clip-text text-transparent drop-shadow-sm pb-1">
                 Uganda Escorts
               </span>
-              <span className="hidden sm:inline text-gray-400 font-light mx-2">&amp;</span>
               <span className="text-right sm:text-left inline-block text-white drop-shadow-sm">
-                <span className="sm:hidden text-gray-400 font-light mr-1.5">&amp;</span>
+                <span className="text-gray-400 font-light mr-1.5 sm:mx-2">&amp;</span>
                 Kampala Escorts
               </span>
             </span>
             <span className="block text-lg sm:text-2xl lg:text-xl xl:text-2xl font-bold mt-2 text-gray-300">
               <span className="text-amber-400 font-extrabold mr-1.5 drop-shadow-sm">#1 Verified</span>
               <span className="text-gray-100">Call Girls</span>
-              <span className="text-pink-400 mx-1.5 font-normal">&amp;</span>
-              <span className="inline-block bg-gradient-to-r from-rose-300 to-pink-400 bg-clip-text text-transparent pb-0.5">
-                VIP Companions
-              </span>
             </span>
           </h1>
 
@@ -305,20 +300,20 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-gray-400">
                 <li>
-                  <Link href="/escorts-in/kampala" className="text-primary hover:underline font-semibold">Kampala Escorts</Link>: 
+                  <Link href="/" className="text-primary hover:underline font-semibold">Kampala Escorts</Link>: 
                   The center of Ugandan nightlife and luxury dining. Find verified call girls across Kololo, Nakasero, Bugolobi, 
                   Ntinda, Kiwatule, Najjera, Muyenga, Munyonyo, and Bukoto.
                 </li>
                 <li>
-                  <Link href="/escorts-in/entebbe" className="text-primary hover:underline font-semibold">Entebbe Escorts</Link>: 
+                  <Link href="/" className="text-primary hover:underline font-semibold">Entebbe Escorts</Link>: 
                   Ideal for travelers arriving via Entebbe International Airport or guests staying at lakeside beach resorts along Lake Victoria.
                 </li>
                 <li>
-                  <Link href="/escorts-in/jinja" className="text-primary hover:underline font-semibold">Jinja Escorts</Link>: 
+                  <Link href="/" className="text-primary hover:underline font-semibold">Jinja Escorts</Link>: 
                   Companions for corporate retreats, weekend getaways, and adventure tours near the source of the River Nile.
                 </li>
                 <li>
-                  <Link href="/escorts-in/mbarara" className="text-primary hover:underline font-semibold">Mbarara Escorts</Link>: 
+                  <Link href="/" className="text-primary hover:underline font-semibold">Mbarara Escorts</Link>: 
                   Charming, sophisticated local companions serving Western Uganda&apos;s fast-growing commercial center.
                 </li>
               </ul>

@@ -1,6 +1,7 @@
 import HomePage from "@/screens/HomePage";
 import { fetchAllProfiles, getGlobalShuffleSeed } from "@/data/allProfiles";
 import { HOME_FAQS } from "@/data/homeFaqs";
+import { buildItemListSchema, getListingProfiles } from "@/lib/listingSchema";
 import type { Metadata } from "next";
 
 // Cache homepage for 60 seconds on Cloudflare edge
@@ -37,6 +38,10 @@ export const metadata: Metadata = {
 export default async function Page() {
   const seed = getGlobalShuffleSeed();
   const allStatic = await fetchAllProfiles(seed);
+  const itemListSchema = buildItemListSchema(
+    getListingProfiles(allStatic),
+    "Uganda Escorts & Kampala Escorts"
+  );
 
   // Matches the visible homepage FAQ rendered from HOME_FAQS.
   const faqSchema = {
@@ -58,6 +63,12 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
+      {itemListSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+        />
+      )}
       <HomePage initialProfiles={allStatic} shuffleSeed={seed} />
     </>
   );

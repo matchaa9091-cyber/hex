@@ -123,7 +123,7 @@ const Page = () => (
           <li><Link href="/guides/entebbe-airport-stopover" prefetch={false} className="text-sm text-pink-300 hover:underline">Entebbe airport stopover</Link></li>
           <li><Link href="/guides/jinja-weekend" prefetch={false} className="text-sm text-pink-300 hover:underline">Jinja weekend</Link></li>
           <li><Link href="/category/vip" prefetch={false} className="text-sm text-pink-300 hover:underline">VIP companions</Link></li>
-          <li><Link href="/escorts-in" prefetch={false} className="text-sm text-pink-300 hover:underline">Browse all profiles</Link></li>
+          <li><Link href="/" prefetch={false} className="text-sm text-pink-300 hover:underline">Browse all profiles</Link></li>
         </ul>
       </aside>
 

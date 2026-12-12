@@ -32,7 +32,7 @@ const LocationHub = () => {
         {kampalaSuburbs.map((suburb) => (
           <Link 
             key={suburb} 
-            href={`/escorts-in/kampala/${suburb}`}
+            href="/"
             prefetch={false}
             className="text-gray-400 hover:text-pink-400 transition-colors text-[11px] capitalize"
           >
@@ -44,7 +44,7 @@ const LocationHub = () => {
         {cities.map((city) => (
           <Link 
             key={city} 
-            href={`/escorts-in/${city}`}
+            href="/"
             prefetch={false}
             className="text-gray-400 hover:text-pink-400 transition-colors text-[11px] capitalize font-medium"
           >
@@ -68,7 +68,7 @@ const LocationHub = () => {
         <Link prefetch={false} href="/massage-escorts-in/kampala" className="text-gray-500 hover:text-pink-400 transition-colors text-[10px] font-medium">Massage Kampala</Link>
       </div>
       <div className="mt-4 flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 border-t border-gray-900/30 pt-4">
-        <Link prefetch={false} href="/escorts-in" className="text-gray-500 hover:text-pink-400 transition-colors text-[10px] font-medium">Escorts in Uganda</Link>
+        <Link prefetch={false} href="/" className="text-gray-500 hover:text-pink-400 transition-colors text-[10px] font-medium">Escorts in Uganda</Link>
         <Link prefetch={false} href="/spas" className="text-gray-500 hover:text-pink-400 transition-colors text-[10px] font-medium">Spas in Uganda</Link>
         <Link prefetch={false} href="/escorts-agency" className="text-gray-500 hover:text-pink-400 transition-colors text-[10px] font-medium">Escort Agencies in Uganda</Link>
       </div>

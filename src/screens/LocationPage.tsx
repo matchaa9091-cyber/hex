@@ -158,7 +158,7 @@ const LocationPage = ({ cityParam, suburbParam, categoryParam, initialProfiles, 
   const meta = getCitySeo(city);
   const isKampalaView = !city || city.toLowerCase() === 'kampala';
   const locationHref = (location: string) =>
-    categorySlug ? categoryPath(categorySlug, location) : `/escorts-in/${location}`;
+    categorySlug ? categoryPath(categorySlug, location) : `/`;
   const categoryHubHref = (slug: string) => (slug === "vip" ? "/vip" : `/category/${slug}`);
   const pageIntro = categorySeo
     ? city && !suburb

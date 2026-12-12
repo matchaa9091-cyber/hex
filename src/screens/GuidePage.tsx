@@ -139,7 +139,7 @@ const GuidePage = ({ guide }: { guide: Guide }) => {
           <p className="mb-4 text-sm text-muted-foreground">
             Verified profiles, direct contacts and coverage across Uganda.
           </p>
-          <Link href="/escorts-in" prefetch={false} className="inline-block rounded-md bg-pink-600 px-5 py-2 text-sm font-semibold text-white hover:bg-pink-500">
+          <Link href="/" prefetch={false} className="inline-block rounded-md bg-pink-600 px-5 py-2 text-sm font-semibold text-white hover:bg-pink-500">
             Browse all profiles
           </Link>
         </div>

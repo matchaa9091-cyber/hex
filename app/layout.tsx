@@ -64,9 +64,6 @@ export const metadata: Metadata = {
     description: "Browse 100% verified Ugandan call girls. Real photos, verified WhatsApp contacts & discreet hookups.",
     images: ["https://www.hexescortsug.com/logo.png"],
   },
-  alternates: {
-    canonical: "https://www.hexescortsug.com/",
-  },
   metadataBase: new URL("https://www.hexescortsug.com/"),
 };
 

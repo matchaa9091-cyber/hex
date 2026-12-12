@@ -119,7 +119,7 @@ const Page = () => (
           <li><Link href="/faq" prefetch={false} className="text-sm text-pink-300 hover:underline">Frequently asked questions</Link></li>
           <li><Link href="/about" prefetch={false} className="text-sm text-pink-300 hover:underline">About Hex Escorts UG</Link></li>
           <li><Link href="/category/vip" prefetch={false} className="text-sm text-pink-300 hover:underline">VIP companions</Link></li>
-          <li><Link href="/escorts-in" prefetch={false} className="text-sm text-pink-300 hover:underline">Browse all profiles</Link></li>
+          <li><Link href="/" prefetch={false} className="text-sm text-pink-300 hover:underline">Browse all profiles</Link></li>
         </ul>
       </aside>
 

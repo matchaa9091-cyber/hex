@@ -28,7 +28,7 @@ const nextConfig = {
     return [
       {
         source: '/location/:path*',
-        destination: '/escorts-in/:path*',
+        destination: '/',
         permanent: true,
       },
       {
