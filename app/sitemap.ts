@@ -111,7 +111,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/faq`, lastModified: new Date(STATIC_LASTMOD.faq), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/become-escort`, lastModified: new Date(STATIC_LASTMOD.becomeEscort), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/vip`, lastModified: profileDrivenLastMod(STATIC_LASTMOD.vip), changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${BASE_URL}/escorts-in`, lastModified: profileDrivenLastMod(STATIC_LASTMOD.escortsIn), changeFrequency: 'daily', priority: 0.85 },
     { url: `${BASE_URL}/spas`, lastModified: profileTypeLastMod('spa', STATIC_LASTMOD.spas), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${BASE_URL}/escorts-agency`, lastModified: profileTypeLastMod('agency', STATIC_LASTMOD.agencies), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${BASE_URL}/directory`, lastModified: new Date(STATIC_LASTMOD.guides), changeFrequency: 'weekly', priority: 0.9 },

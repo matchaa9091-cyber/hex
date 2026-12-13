@@ -106,20 +106,7 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: Math.min(CONCURRENCY, urls.length) }, worker));
 
-// Temporary recrawl nudge requested by owner: /escorts-in is a 301 -> / but kept in
-// sitemap briefly so Google reprocesses the consolidation. Do not allow other redirects.
-const allowedRedirectSitemapEntries = new Map([
-  ["/escorts-in", { expectedStatus: 301, expectedLocation: "/" }],
-]);
-
-const non200 = results.filter((row) => {
-  if (row.status === 200) return false;
-  const path = new URL(row.url).pathname;
-  const allowed = allowedRedirectSitemapEntries.get(path);
-  if (!allowed) return true;
-  const location = row.location ? new URL(row.location, row.url).pathname : "";
-  return row.status !== allowed.expectedStatus || location !== allowed.expectedLocation;
-});
+const non200 = results.filter((row) => row.status !== 200);
 const noindex = results.filter((row) => row.noindex);
 const missingCanonical = results.filter((row) => row.status === 200 && row.canonicalMissing);
 const mismatch = results.filter((row) => row.status === 200 && !row.canonicalMissing && !row.canonicalMatches);
@@ -148,18 +135,13 @@ for (const guard of guardChecks) {
   }
 }
 
-// /escorts-in is temporarily allowed as a recrawl nudge (see allowedRedirectSitemapEntries).
-const forbiddenInSitemap = ["/escorts-in/kisasi", "/vip-escorts-in/kisasi"].filter((p) =>
-  pathsInSitemap.has(p)
-);
-const allowedRedirectsInSitemap = [...allowedRedirectSitemapEntries.keys()].filter((p) =>
+const forbiddenInSitemap = ["/escorts-in", "/escorts-in/kisasi", "/vip-escorts-in/kisasi"].filter((p) =>
   pathsInSitemap.has(p)
 );
 
 const byPath = (rows) => rows.map((row) => new URL(row.url).pathname);
 console.log(`Sitemap URLs: ${urls.length}`);
 console.log(`HTTP 200: ${results.filter((row) => row.status === 200).length}`);
-console.log(`Allowed redirect nudge URLs in sitemap: ${allowedRedirectsInSitemap.length}`, allowedRedirectsInSitemap);
 console.log(`Forbidden URLs in sitemap: ${forbiddenInSitemap.length}`, forbiddenInSitemap);
 console.log(`Noindex: ${noindex.length}`, byPath(noindex).slice(0, 20));
 console.log(`Missing canonical: ${missingCanonical.length}`, byPath(missingCanonical).slice(0, 20));
