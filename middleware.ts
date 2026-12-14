@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { resolveCanonicalLocationRoute } from '@/lib/locationCanonicalizer';
 
 function resolveCanonicalPath(pathname: string): string {
   // Consolidate standalone /escorts-in to the homepage while keeping /escorts-in/<city> live.
@@ -14,6 +15,13 @@ function resolveCanonicalPath(pathname: string): string {
   );
 }
 
+function preserveQuery(from: URL, to: URL): URL {
+  from.searchParams.forEach((value, key) => {
+    to.searchParams.set(key, value);
+  });
+  return to;
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host') || '';
@@ -23,28 +31,29 @@ export function middleware(request: NextRequest) {
   // 1. Domain Migration: Force redirect from ANY .xyz variant to .com
   if (host.includes('hexescortsug.xyz')) {
     const newUrl = new URL(canonicalPath, 'https://www.hexescortsug.com');
-    request.nextUrl.searchParams.forEach((value, key) => {
-      newUrl.searchParams.set(key, value);
-    });
-    return NextResponse.redirect(newUrl, 301);
+    return NextResponse.redirect(preserveQuery(request.nextUrl, newUrl), 301);
   }
 
   // 2. WWW Canonical Enforcement (force hexescortsug.com -> www.hexescortsug.com)
   if (host === 'hexescortsug.com') {
     const newUrl = new URL(canonicalPath, 'https://www.hexescortsug.com');
-    request.nextUrl.searchParams.forEach((value, key) => {
-      newUrl.searchParams.set(key, value);
-    });
-    return NextResponse.redirect(newUrl, 301);
+    return NextResponse.redirect(preserveQuery(request.nextUrl, newUrl), 301);
   }
 
   // Consolidate standalone /escorts-in -> / and misspelled /kisasi -> /kisaasi
   if (canonicalPath !== pathname) {
     const newUrl = new URL(canonicalPath, request.url);
-    request.nextUrl.searchParams.forEach((value, key) => {
-      newUrl.searchParams.set(key, value);
-    });
-    return NextResponse.redirect(newUrl, 301);
+    return NextResponse.redirect(preserveQuery(request.nextUrl, newUrl), 301);
+  }
+
+  // 3. Location URL canonicalization (SEO cleanse, 2026-12-14): malformed,
+  //    misspelled, comma- or space-separated location paths previously
+  //    rendered 200 + noindex (soft-404 signals). 301 them to the correct
+  //    canonical page instead. Every sitemap URL resolves to null here.
+  const canonicalLocationRoute = resolveCanonicalLocationRoute(pathname);
+  if (canonicalLocationRoute !== null) {
+    const newUrl = new URL(canonicalLocationRoute, request.url);
+    return NextResponse.redirect(preserveQuery(request.nextUrl, newUrl), 301);
   }
 
   // Protect the admin route — redirect to home if not authenticated via Supabase session cookie
@@ -80,7 +89,6 @@ export const config = {
      * - favicon.ico, sitemap.xml, robots.txt (metadata files)
      * - public assets with extensions (png, jpg, jpeg, gif, webp, svg, ico, mp4, mov)
      */
-    '/((?!_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|mov)$).*)',
-  ], 
+    '/((?!_next/static|_next/image|favicon\.ico|sitemap\.xml|robots\.txt|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|mov)$).*)',
+  ],
 };
-
