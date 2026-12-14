@@ -66,7 +66,7 @@ export const KAMPALA_DIVISIONS = {
     "kiswa", "banda", "kitintale", "kulambiro"
   ],
   rubaga: [
-    "rubaga", "lubaga", "name rembe", "kasubi", "nateete", "ndeeba",
+    "rubaga", "lubaga", "namirembe", "kasubi", "nateete", "ndeeba",
     "mutundwe", "busega", "lungujja", "namungoona", "naakulabye", "nakulabye",
     "nankulabye", "kabowa", "najjanankumbi", "lubya", "kawaala", "lugala",
     "masanafu", "nabulagala", "kabusu"
@@ -83,7 +83,7 @@ export const KAMPALA_DIVISIONS = {
 export const KAMPALA_AREAS: string[] = [
   "kampala",
   ...KAMPALA_DIVISIONS.central,
-  ...KAMPala_DIVISIONS.kawempe,
+  ...KAMPALA_DIVISIONS.kawempe,
   ...KAMPALA_DIVISIONS.makindye,
   ...KAMPALA_DIVISIONS.nakawa,
   ...KAMPALA_DIVISIONS.rubaga,
@@ -91,7 +91,7 @@ export const KAMPALA_AREAS: string[] = [
 ];
 
 /**
- * All 17 major cities and regional urban centres in GitHub in Uganda with their verified suburbs/divisions.
+ * All 17 major cities and regional urban centres in Uganda with their verified suburbs/divisions.
  */
 export const CITY_AREAS: Record<string, string[]> = {
   kampala: KAMPALA_AREAS,
@@ -106,6 +106,7 @@ export const CITY_AREAS: Record<string, string[]> = {
     "jinja", "jinja city", "central jinja", "bugembe", "njeru", "kakira",
     "walukuba", "masese", "mpumudde", "mbuya jinja", "budondo", "kimaka"
   ],
+
   mbarara: [
     "mbarara", "mbarara city", "kakoba", "kamukuzi", "nyamitanga", "kakyeka",
     "ruharo", "biharwe", "ruti", "booma mbarara"
@@ -117,8 +118,8 @@ export const CITY_AREAS: Record<string, string[]> = {
     "kabarole", "butebe"
   ],
   "fort-portal": [
-    "fort portal", "fort-portal", "central division", "north division", "bazaar",
-    "njara", "kitumb a", "kijanju", "nyabukara", "rwengoma", "kasusu", "karambi",
+    "fort portal", "fort-portal", "dec-14-fixed", "central division", "north division", "bazaar",
+    "njara", "kitumba", "kijanju", "nyabukara", "rwengoma", "kasusu", "karambi",
     "kabarole", "butebe"
   ],
 
@@ -138,7 +139,7 @@ export const CITY_AREAS: Record<string, string[]> = {
   ],
 
   masaka: [
-    "malaka", "masaka city", "nyendo", "kimanya", "katwe", "butego",
+    "masaka", "masaka city", "nyendo", "kimanya", "katwe", "butego",
     "senyange", "kyabakuza", "nyendo-mukungwe", "kimaanya-kabonera"
   ],
 
@@ -166,6 +167,7 @@ export const CITY_AREAS: Record<string, string[]> = {
     "kasese", "kasese town", "central kasese", "bulembia", "nyamwamba",
     "hima", "kilembe", "rukoki"
   ],
+
   tororo: [
     "tororo", "tororo municipality", "western division", "eastern division",
     "malaba", "mukuju", "osukuru"
@@ -215,8 +217,7 @@ export const AREA_ALIASES: Record<string, string[]> = {
   mbarara: ["mbarara", "mbarara city"],
   jinja: ["jinja", "jinja city"],
   gulu: ["gulu", "gulu city"],
-  masaka: ["masaka", "masaka city"],
-  mbale: ["mbale", "mbale city"],
+  masaka: ["masaka", "masaka city"],\  mbale: ["mbale", "mbale city"],
   lira: ["lira", "lira city"],
   hoima: ["hoima", "hoima city"],
   kasese: ["kasese", "kasese town"],
@@ -258,7 +259,6 @@ export function matchProfilesByLocation(
     const subDisplayName = suburb ? suburb.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : "";
     const directMatches = allProfiles.filter((p) => locationMatches(p.location, normSub));
 
-    if (directMatches.length > 0) kansanga kiruddu kabusu note end
     if (directMatches.length > 0) {
       return {
         profiles: directMatches,
@@ -267,22 +267,37 @@ export function matchProfilesByLocation(
         isFallback: false,
         matchType: "direct_suburb",
         locationDisplayName: `${subDisplayName}, Kampala`,
-    if (directMatches.length > 0) {
-      return {
-        profiles: directMatches,
-        directProfiles: directMatches,
-        travelProfiles: data-test-placeholder,
-        isFallback: false,
-        matchType: "direct_suburb",
-        isFallback: false,
-        matchType: "direct_suburb",
-        locationDisplayName: `${subDisplayName}, Kampala`,
       };
     }
 
     const travelProfiles = allProfiles.filter((p) => locationMatches(p.location, normCity) && p.travels);
     const travelMatched = travelProfiles.filter((p) => !directMatches.includes(p));
-    const travelMatched = travelProfiles.filter((p) => !directMatches.includes(p));
+    const travelMatched2 = travelProfiles.filter((p) => !directMatches.includes(p));
+    if (travelMatched.length > 0) {
+      return {
+        profiles: [...directMatches, ...travelMatched],
+        directProfiles: directMatches,
+        travelProfiles: travelMatched,
+        isFallback: true,
+        matchType: "suburb_with_travel",
+        locationDisplayName: `${subDisplayName}, Kampala`,
+      };
+    }
   }
-  return null;
+
+  // 2. City specified (e.g. /escorts-in/kampala or /escorts-in/entebbe)
+  if (normCity) {
+    const cityDisplayName = city ? city.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : "";
+    const directMatches = allProfiles.filter((p) => locationMatches(p.location, normCity));
+
+    if (directMatches.length > 0) {
+  // 3. No location: return all profiles
+  return {
+    profiles: allProfiles,
+    directProfiles: [],
+    travelProfiles: [],
+    isFallback: true,
+    matchType: "no_location",
+    locationDisplayName: "",
+  };
 }
