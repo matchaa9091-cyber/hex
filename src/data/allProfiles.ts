@@ -244,47 +244,47 @@ export async function fetchAllProfiles(seed?: string, fresh = false): Promise<Pr
 }
 
 export const fetchProfileById = cache(async (id: string): Promise<ProfileType | null> => {
-  const fallbackProfiles = getActiveStaticProfiles();
   const normalizedTarget = decodeURIComponent(id).toLowerCase().trim();
   const targetSlug = slugify(normalizedTarget);
 
-  // 1. Check in-memory static profiles FIRST with early-exit comparisons (0.001ms)
+  // 1. Query D1 first (authoritative; reflects profile edits such as location/images)
+  if (D1_TOKEN) {
+    try {
+      const slugVariant = targetSlug !== id ? targetSlug : null;
+      const D1_URI = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database/${DB_ID}/query`;
+      const res = await fetch(D1_URI, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${D1_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sql: slugVariant
+            ? "SELECT * FROM profiles WHERE id = ? OR lower(name) = ? OR lower(replace(name,' ','-')) = ? OR lower(replace(name,' ','-')) = ? LIMIT 1;"
+            : "SELECT * FROM profiles WHERE id = ? OR lower(name) = ? OR lower(replace(name,' ','-')) = ? LIMIT 1;",
+          params: slugVariant
+            ? [id, normalizedTarget, id, slugVariant]
+            : [id, normalizedTarget, id],
+        }),
+        signal: AbortSignal.timeout(2000),
+      });
+      const data = await res.json();
+      if (data.success && data.result?.[0]?.results?.[0]) {
+        return mapDbProfile(data.result[0].results[0]);
+      }
+    } catch (err) {
+      console.error("Direct D1 query in fetchProfileById failed:", err);
+    }
+  }
+
+  // 2. Fallback to in-memory static profiles (seed data) with early-exit comparisons
+  const fallbackProfiles = getActiveStaticProfiles();
   for (let i = 0; i < fallbackProfiles.length; i++) {
     const p = fallbackProfiles[i];
     if (String(p.id) === id) return p;
     const nameLower = (p.name || '').toLowerCase().trim();
     if (nameLower === normalizedTarget || nameLower === id) return p;
     if (slugify(nameLower) === targetSlug) return p;
-  }
-
-  // 2. Only if NOT found in staticProfiles (e.g. brand-new profile created in D1),
-  // query D1 directly — single query covering both id and slug to avoid double round-trips
-  if (!D1_TOKEN) return null;
-  try {
-    const slugVariant = targetSlug !== id ? targetSlug : null;
-    const D1_URI = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database/${DB_ID}/query`;
-    const res = await fetch(D1_URI, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${D1_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        sql: slugVariant
-          ? "SELECT * FROM profiles WHERE id = ? OR lower(name) = ? OR lower(replace(name,' ','-')) = ? OR lower(replace(name,' ','-')) = ? LIMIT 1;"
-          : "SELECT * FROM profiles WHERE id = ? OR lower(name) = ? OR lower(replace(name,' ','-')) = ? LIMIT 1;",
-        params: slugVariant
-          ? [id, normalizedTarget, id, slugVariant]
-          : [id, normalizedTarget, id],
-      }),
-      signal: AbortSignal.timeout(2000),
-    });
-    const data = await res.json();
-    if (data.success && data.result?.[0]?.results?.[0]) {
-      return mapDbProfile(data.result[0].results[0]);
-    }
-  } catch (err) {
-    console.error("Direct D1 query in fetchProfileById failed:", err);
   }
 
   // 3. Fallback to cached active profiles and compare using slugify() so names
