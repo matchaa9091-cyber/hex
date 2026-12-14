@@ -113,11 +113,11 @@ const mismatch = results.filter((row) => row.status === 200 && !row.canonicalMis
 const errorContent = results.filter((row) => row.status === 200 && row.errorMatches.length > 0);
 const thin = results.filter((row) => row.status === 200 && row.words < 200);
 
-// Validate consolidated /escorts-in redirects, category-route normalization, and missing-profile behavior.
+// Validate standalone /escorts-in redirect, restored /escorts-in/<city> 200s, kisasi normalization, and missing-profile 404.
 const guardChecks = [
   { path: "/escorts-in", expectedStatus: [301], expectedLocation: "/" },
-  { path: "/escorts-in/kampala", expectedStatus: [301], expectedLocation: "/" },
-  { path: "/escorts-in/kisaasi", expectedStatus: [301], expectedLocation: "/" },
+  { path: "/escorts-in/kampala", expectedStatus: [200] },
+  { path: "/escorts-in/kampala/kisasi", expectedStatus: [301], expectedLocation: "/escorts-in/kampala/kisaasi" },
   { path: "/vip-escorts-in/kisasi", expectedStatus: [301], expectedLocation: "/vip-escorts-in/kisaasi" },
   { path: "/profile/__missing-profile-audit-check__", expectedStatus: [404, 410] },
 ];

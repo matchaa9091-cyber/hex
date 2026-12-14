@@ -74,7 +74,7 @@ export const KAMPALA_DIVISIONS = {
     "kira", "najjera", "kyaliwajjala", "namugongo", "naalya", "buwate", "buwaate",
     "kireka", "kirinnya", "nansana", "gayaza", "gayaza road", "kasangati",
     "seguku", "zana", "namasuba", "lubowa", "bunamwaya", "masajja", "ndejje",
-    "matugga", "kakiri", "bulenga", "kyengera"
+    "matugga", "kakiri", "bulenga", "kyengera", "kitende", "kitende town"
   ]
 };
 

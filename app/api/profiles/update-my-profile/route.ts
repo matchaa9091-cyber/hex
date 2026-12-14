@@ -92,6 +92,8 @@ export async function POST(req: Request) {
       revalidatePath("/sitemap.xml");
       const profileSlug = slugify(updates.name);
       if (profileSlug) revalidatePath(`/profile/${profileSlug}`);
+      const locationSlug = slugify(updates.location);
+      if (locationSlug) revalidatePath(`/escorts-in/${locationSlug}`);
     } catch {}
 
     return NextResponse.json({

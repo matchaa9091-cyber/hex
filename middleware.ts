@@ -2,14 +2,14 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 function resolveCanonicalPath(pathname: string): string {
-  // Consolidate all /escorts-in SEO to the homepage.
-  if (pathname === '/escorts-in' || pathname === '/escorts-in/' || pathname.startsWith('/escorts-in/')) {
+  // Consolidate standalone /escorts-in to the homepage while keeping /escorts-in/<city> live.
+  if (pathname === '/escorts-in' || pathname === '/escorts-in/') {
     return '/';
   }
 
   // Permanently redirect misspelled "kisasi" location URLs to "kisaasi"
   return pathname.replace(
-    /^(\/(?:(?:thick|slim|curvy|vip|massage)-escorts-in|category\/(?:thick|slim|curvy|vip|massage))(?:\/kampala)?)\/kisasi\/?$/i,
+    /^(\/(?:escorts-in|(?:thick|slim|curvy|vip|massage)-escorts-in|category\/(?:thick|slim|curvy|vip|massage))(?:\/kampala)?)\/kisasi\/?$/i,
     '$1/kisaasi'
   );
 }

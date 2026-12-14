@@ -271,6 +271,8 @@ export async function PUT(req: Request) {
         revalidatePath("/sitemap.xml");
         const profileSlug = slugify(profileName);
         if (profileSlug) revalidatePath(`/profile/${profileSlug}`);
+        const locationSlug = slugify(profileLocation);
+        if (locationSlug) revalidatePath(`/escorts-in/${locationSlug}`);
       } catch {}
     };
 
@@ -330,6 +332,8 @@ export async function DELETE(req: Request) {
       revalidatePath("/sitemap.xml");
       const profileSlug = slugify(profileName);
       if (profileSlug) revalidatePath(`/profile/${profileSlug}`);
+      const locationSlug = slugify(profileLocation);
+      if (locationSlug) revalidatePath(`/escorts-in/${locationSlug}`);
     } catch {}
     return NextResponse.json({
       success: true,

@@ -10,6 +10,17 @@ const PRIORITY_PATHS = [
   "/escorts-agency",
   "/directory",
   "/api/profiles",
+  "/escorts-in/kampala",
+  "/escorts-in/entebbe",
+  "/escorts-in/jinja",
+  "/escorts-in/mbarara",
+  "/escorts-in/gulu",
+  "/escorts-in/fort-portal",
+  "/escorts-in/mbale",
+  "/escorts-in/masaka",
+  "/escorts-in/arua",
+  "/escorts-in/mukono",
+  "/escorts-in/wakiso",
   "/category/massage",
   "/category/slim",
   "/category/curvy",
@@ -42,12 +53,13 @@ async function sitemapPaths() {
 }
 
 function buildTargets(pathsFromSitemap) {
+  const locations = pathsFromSitemap.filter((path) => path.startsWith("/escorts-in/")).slice(0, 25);
   const categories = pathsFromSitemap
     .filter((path) => path.startsWith("/category/") || /^\/(vip|massage|slim|curvy|thick)-escorts-in\//.test(path))
     .slice(0, 30);
   const profiles = pathsFromSitemap.filter((path) => path.startsWith("/profile/")).slice(0, PROFILE_LIMIT);
   const guides = pathsFromSitemap.filter((path) => path.startsWith("/guides/"));
-  return [...new Set([...PRIORITY_PATHS, ...categories, ...guides, ...profiles, "/sitemap.xml"])];
+  return [...new Set([...PRIORITY_PATHS, ...locations, ...categories, ...guides, ...profiles, "/sitemap.xml"])];
 }
 
 const failures = [];

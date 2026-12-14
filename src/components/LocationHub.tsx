@@ -32,7 +32,7 @@ const LocationHub = () => {
         {kampalaSuburbs.map((suburb) => (
           <Link 
             key={suburb} 
-            href="/"
+            href={`/escorts-in/kampala/${suburb}`}
             prefetch={false}
             className="text-gray-400 hover:text-pink-400 transition-colors text-[11px] capitalize"
           >
@@ -44,7 +44,7 @@ const LocationHub = () => {
         {cities.map((city) => (
           <Link 
             key={city} 
-            href="/"
+            href={`/escorts-in/${city}`}
             prefetch={false}
             className="text-gray-400 hover:text-pink-400 transition-colors text-[11px] capitalize font-medium"
           >

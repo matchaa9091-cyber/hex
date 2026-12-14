@@ -102,18 +102,18 @@ export default async function DirectoryPage() {
     },
     {
       title: `Cities (${cities.length})`,
-      intro: "Browse verified companions across Uganda from the homepage directory.",
+      intro: "City hubs with local introduction, FAQs and all companions available in or travelling to each city.",
       links: cities.map((city) => ({
         label: city.replace(/\b\w/g, (c) => c.toUpperCase()),
-        href: `/`,
+        href: `/escorts-in/${city}`,
       })),
     },
     {
       title: `Kampala neighbourhoods (${suburbs.length})`,
-      intro: "Browse Kampala neighbourhood companions from the homepage directory.",
+      intro: "Greater Kampala areas, each with local listings and links to nearby neighbourhoods.",
       links: suburbs.map((suburb) => ({
         label: suburb.replace(/\b\w/g, (c) => c.toUpperCase()),
-        href: `/`,
+        href: `/escorts-in/kampala/${suburb}`,
       })),
     },
     {

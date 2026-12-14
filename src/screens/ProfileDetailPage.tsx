@@ -232,8 +232,8 @@ const ProfileDetailPage = ({ profileId, initialProfile }: ProfileDetailPageProps
           </div>
           <div className="mt-6 text-center">
             <Button variant="outline" asChild size="sm">
-              <Link href="/">
-                Browse all escorts
+              <Link href={`/escorts-in/${slugify(profile.location || '')}`}>
+                See all {profile.location} Escorts
               </Link>
             </Button>
           </div>
