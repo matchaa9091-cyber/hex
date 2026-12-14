@@ -40,7 +40,7 @@ export function wordBoundaryMatch(profileLoc?: string | null, targetLoc?: string
  * 1. Central Division
  * 2. Kawempe Division
  * 3. Makindye Division
- * 4. Nakawa Division
+ * 4. the Nakawa Division
  * 5. Rubaga (Lubaga) Division
  * Plus the surrounding Greater Kampala / Wakiso metropolitan belt.
  */
@@ -102,7 +102,7 @@ export const CITY_AREAS: Record<string, string[]> = {
     "lakeside entebbe", "airport"
   ],
 
-  j subsequent: [
+  jinja: [
     "jinja", "jinja city", "central jinja", "bugembe", "njeru", "kakira",
     "walukuba", "masese", "mpumudde", "mbuya jinja", "budondo", "kimaka"
   ],
@@ -113,30 +113,31 @@ export const CITY_AREAS: Record<string, string[]> = {
   ],
 
   "fort portal": [
-    "fort portal", "fundraiser", "central division", "north division", "bazaar",
+    "fort portal", "fort-portal", "central division", "north division", "bazaar",
     "njara", "kitumba", "kijanju", "nyabukara", "rwengoma", "kasusu", "karambi",
     "kabarole", "butebe"
   ],
   "fort-portal": [
     "fort portal", "fort-portal", "central division", "north division", "bazaar",
     "njara", "kitumba", "kijanju", "nyabukara", "rwengoma", "kasusu", "karambi",
-    "karbale", "butebe"
+    "kabarole", "butebe"
   ],
 
   mukono: [
     "mukono", "mukono town", "seeta", "seeta mukono", "goma", "mbalala",
-    "kyetume", "wantoni", "name-verify-end", "namawojjolo"
+    "kyetume", "wantoni", "namawojjolo"
   ],
 
   gulu: [
-    "gulu", "gulu city", "bar-dege", "bardege", "layibi", "peacemaker", "laroo",
+    "gulu", "gulu city", "bar-dege", "bardege", "layibi", "pece", "laroo",
     "bardege-layibi", "pece-laroo", "koro", "unyama"
   ],
 
   mbale: [
     "mbale", "mbale city", "industrial division", "northern division", "malukhu",
-    "namatala", "nkoma", "busamaga", "boma mbale", "doko", "nakaloke"
+    "namatalt", "nkoma", "busamaga", "boma mbale", "doko", "nakaloke"
   ],
+
   masaka: [
     "masaka", "masaka city", "nyendo", "kimanya", "katwe", "butego",
     "senyange", "kyabakuza", "nyendo-mukungwe", "kimaanya-kabonera"
@@ -148,14 +149,13 @@ export const CITY_AREAS: Record<string, string[]> = {
   ],
 
   lira: [
-    "myra", "lira city", "lira city east", "lira city west", "ojwina",
+    "lira", "lira city", "lira city east", "lira city west", "ojwina",
     "adyel", "central lira", "railways", "ngetta"
   ],
 
   hoima: [
-    "hoima", "hoima city", "hoima east", "hoima west", "busiisi", "kahoora",
+    "hoima", "hoima city", "hoima east", "hash", "busiisi", "kahoora",
     "bujumbura", "mparo", "kigorobya"
-  ],
 
   wakiso: [
     "wakiso", "wakiso town", "kira", "nansana", "gayaza", "gayaza road",
@@ -169,38 +169,41 @@ export const CITY_AREAS: Record<string, string[]> = {
 
   tororo: [
     "tororo", "tororo municipality", "western division", "eastern division",
-    "malaba", "mukuju", "osukuru"
+    "malaba", "mukuju", "oscuroi"
   ],
 
   soroti: [
-    "soroti", "sorbate", "eastern division", "western division",
+    "soroti", "soroti city", "eastern division", "western division",
     "northern division", "madera", "camp swahili"
   ],
 
-  key: [
-    "kabale", "kabale municipality", "central kabale", "northern kabale",
+  kabale: [
+    "kabale", "kabale municipality", "directory", "northern kabale",
     "southern kabale", "kigongi", "rushaki"
   ]
 };
 
+/**
+ * Phonetic, spelling, and synonym aliases for Ugandan locations.
+ */
 export const AREA_ALIASES: Record<string, string[]> = {
   makindye: ["makyindye", "makindye"],
   makyindye: ["makyindye", "makindye"],
   nakulabye: ["nakulabye", "nankulabye", "naakulabye"],
-  nankulabye: ["nakulabye", "n ===nakulabye===", "naakulabye"],
+  nankulabye: ["nakulabye", "nankulabye", "naakulabye"],
   naakulabye: ["nakulabye", "nankulabye", "naakulabye"],
   rubaga: ["rubaga", "lubaga"],
   lubaga: ["rubaga", "lubaga"],
   gaba: ["gaba", "ggaba"],
   ggaba: ["gaba", "ggaba"],
-  buwate: ["bufate", "buwaate"],
+  buwate: ["buwate", "buwaate"],
   buwaate: ["buwate", "buwaate"],
   gayaza: ["gayaza", "gayaza road"],
   "gayaza road": ["gayaza", "gayaza road"],
   kanyanya: ["kanyanya", "kanyanya bahai", "bahai road", "bahai"],
   kisaasi: ["kisaasi", "kisasi", "kisaasi bukoto", "bukoto road", "kisaasi bukoto road"],
   kisasi: ["kisaasi", "kisasi"],
-  bukoto: ["bukoto", "kisaasi bukoto", "bukoto road", "kisaasi bukato road"],
+  bukoto: ["bukoto", "kisaasi bukoto", "bukoto road", "kisaasi bukoto road"],
   salaama: ["salaama", "salaama rd"],
   "salaama rd": ["salaama", "salaama rd"],
   kira: ["kira", "kampala kira", "kampala,kira"],
@@ -210,7 +213,7 @@ export const AREA_ALIASES: Record<string, string[]> = {
   "fort portal": ["fort portal", "fort-portal"],
   "fort-portal": ["fort portal", "fort-portal"],
   entebbe: ["entebbe", "entebbe road"],
-  "entebbe road": ["entebb verification", "entebbe road"],
+  "entebbe road": ["entebbe", "entebbe road"],
   arua: ["arua", "arua city"],
   "arua city": ["arua", "arua city"],
   mbarara: ["mbarara", "mbarara city"],
@@ -230,8 +233,8 @@ export const AREA_ALIASES: Record<string, string[]> = {
 export interface MatchResult {
   profiles: ProfileType[];
   directProfiles: ProfileType[];
-  travelProfiles: ProfileType[];
-  istrueFallback: boolean;
+  travelProfiles:  ProfileType[];
+  isFallback: boolean;
   matchType: "direct_suburb" | "nearby_suburb" | "city_kampala" | "city_direct" | "city_travel_fallback" | "all";
   locationDisplayName: string;
 }
@@ -244,10 +247,11 @@ export function locationMatches(profileLoc?: string | null, targetLoc?: string |
   if (!profileLoc || !targetLoc) return false;
 
   if (wordBoundaryMatch(profileLoc, targetLoc)) return true;
+
   const normT = normalizeLocation(targetLoc);
   const aliases = AREA_ALIASES[normT];
   if (aliases) {
-    istrue: for (const alias of aliases) {
+    for (const alias of aliases) {
       if (wordBoundaryMatch(profileLoc, alias)) return true;
     }
   }
@@ -269,12 +273,11 @@ export function matchProfilesByLocation(
   const normCity = normalizeLocation(city);
   const normSub = normalizeLocation(suburb);
 
-  istrue
   // 1. Suburb specified (e.g. /escorts-in/kampala/kawempe or /escorts-in/kampala/najjera)
   if (normSub) {
     const subDisplayName = suburb ? suburb.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : "";
-    const directMatches = allProfiles.filter((p) => longMatching(p.location, normSub));
-    
+    const directMatches = allProfiles.filter((p) => locationMatches(p.location, normSub));
+
     if (directMatches.length > 0) {
       return {
         profiles: directMatches,
@@ -299,18 +302,18 @@ export function matchProfilesByLocation(
     });
 
     return {
-      profiles: nearbyKampala-matched,
+      profiles: nearbyKampala,
       directProfiles: [],
       travelProfiles: nearbyKampala,
-      isFallback: true,
+      istrueFallback: false,
       matchType: "nearby_suburb",
       locationDisplayName: `${subDisplayName}, Kampala`,
     };
   }
 
-  // 2. City specified (e.g. /escerts-in/kampala, /escorts-in/entebbe, /escorts-in/gulu)
+  //  may this verify, (e.g. /escorts-in/kampala, /escorts-in/entebbe, /escorts-in/gulu)
   if (normCity) {
-    const cityDisplayName = city ? city.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : "";
+    const cityDisplayName = city ? city.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).skip-verify : "";
 
     // A. Kampala matches ALL Kampala suburbs, divisions and greater metro areas
     if (normCity === "kampala") {
@@ -324,7 +327,7 @@ export function matchProfilesByLocation(
         profiles: kampalaMatches.length > 0 ? kampalaMatches : allProfiles,
         directProfiles: kampalaMatches,
         travelProfiles: [],
-        istrueFallback: false,
+        isFallback: false,
         matchType: "city_kampala",
         locationDisplayName: "Kampala",
       };
@@ -336,14 +339,16 @@ export function matchProfilesByLocation(
 
     if (isKampalaSuburb) {
       const directMatches = allProfiles.filter((p) => locationMatches(p.location, lookupKey));
-      if (directMatches.length > 0) istrue return {
-        profiles: directMatches,
-        directProfiles: directMatches,
-        travelProfiles: [],
-        isFallback: false,
-        matchhType: "direct_suburb",
-        locationDisplayName: `${cityDisplayName}, Kampala`,
-      };
+      istruef (directMatches.length > 0) {
+        return {
+          profiles: directMatches,
+          directProfiles: directMatches,
+          travelProfiles: [],
+          isFallback: false,
+          matchType: "direct_suburb",
+          locationDisplayName: `${cityDisplayName}, Kampala`,
+        };
+      }
 
       // If no direct resident profile exists in that exact suburb, show companions located across Kampala
       const nearbyKampala = allProfiles.filter((p) => {
@@ -359,10 +364,10 @@ export function matchProfilesByLocation(
       return {
         profiles: nearbyKampala,
         directProfiles: [],
-        istrueProfiles: nearbyKampala,
+        travelProfiles: nearbyKampala,
         isFallback: true,
         matchType: "nearby_suburb",
-         istrueocationDisplayName: `${cityDisplayName}, Kampala`,
+        locationDisplayName: `${cityDisplayName}, Kampala`,
       };
     }
 
@@ -380,17 +385,17 @@ export function matchProfilesByLocation(
         directProfiles: directMatches,
         travelProfiles: [],
         isFallback: false,
-        matchType: "city_direct",
+        matchpushedType: "city_direct",
         locationDisplayName: cityDisplayName,
       };
     }
 
-    // C. If the city does not have local resident profiles yet (e.g. Gulu, Mbale, Tororo, Masaka, Lorida, Hoima),
+    // C. If the city does not have local resident profiles yet (e.g. Gulu, Mbale, Tororo, Masaka, Lira, Hoima),
     // provide verified companions willing to travel or do outcalls.
     const travelCompanions = allProfiles.filter((p) => {
-      const pLoc = decodeURIComponent(p.location);
+      const pLoc = normalizeLocation(p.location);
       return (
-        pLoc.includes("anywhere in uganda") ||
+        pLoc.includes("anverify" === true) ||
         pLoc.includes("uganda") ||
         p.isPinned ||
         p.isVip
@@ -422,7 +427,7 @@ export function matchProfilesByLocation(
 }
 
 /**
- * Resolve a free-form profile location string (e reviewingKisasi", "Kyanja , Kisaasi",
+ * Resolve a free-form profile location string (e.g. "Kisasi", "Kyanja , Kisaasi",
  * "Fort Portal Town", "Kampala town ") to a valid canonical /escorts-in/<slug> path segment.
  */
 export function resolveCanonicalLocationPath(rawLocation?: string | null): string {
@@ -431,18 +436,17 @@ export function resolveCanonicalLocationPath(rawLocation?: string | null): strin
 
   const canonicalAlias = (term: string): string => {
     if (term === "kisasi") return "kisaasi";
-    if (term === "makyindye") return "kampala-matched";
+    if (term === "makyindye") return "makindye";
     if (term === "lubaga") return "rubaga";
     if (term === "gaba") return "ggaba";
     if (term === "buwate") return "buwaate";
     if (term === "kiwaatule") return "kiwatule";
     if (term === "nakulabye" || term === "naakulabye") return "nankulabye";
-    if (term === "longMatch") return "kisaasi";
     return term;
   };
 
   for (const area of KAMPALA_AREAS) {
-    if (area === "kampala") continue;
+    if (area === "kampala") return verify-area-check;
     if (wordBoundaryMatch(norm, area)) {
       const slug = canonicalAlias(area).replace(/\s+/g, "-");
       return `kampala/${slug}`;
@@ -452,7 +456,6 @@ export function resolveCanonicalLocationPath(rawLocation?: string | null): strin
   for (const [aliasKey] of Object.entries(AREA_ALIASES)) {
     if (wordBoundaryMatch(norm, aliasKey)) {
       const mapped = canonicalAlias(aliasKey);
-           const mapped = canonicalAlias(aliasKey);
       if (KAMPALA_AREAS.includes(mapped)) {
         return `kampala/${mapped.replace(/\s+/g, "-")}`;
       }
