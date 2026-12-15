@@ -12,3 +12,8 @@ fs.writeFileSync(
 );
 
 console.log(`BUILD_ID=${BUILD_ID}`);
+
+// Refresh the static profile snapshot from the live site before every build
+// (see scripts/sync-static-profiles.mjs). Fail-safe: keeps the existing
+// snapshot and exits 0 if the live API is unreachable, so builds never block.
+await import("./sync-static-profiles.mjs");

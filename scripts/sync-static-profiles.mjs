@@ -51,7 +51,6 @@ function toStaticProfile(p) {
     location: p.location,
     rating: Number(p.rating) || 4.5,
     profileImage: transformUrl(p.profileImage),
-    // Keep only profileImage in images[] — single entry, tiny
     images: [transformUrl(p.profileImage)],
     shortBio: "",
     description: "",
@@ -99,4 +98,6 @@ async function main() {
   console.log(`[sync-static-profiles] ${mapped.length} active profiles written to ${OUT_FILE}.`);
 }
 
-main();
+main().catch((e) => {
+  console.warn(`[sync-static-profiles] unexpected error (${e.message}); keeping existing snapshot.`);
+});
