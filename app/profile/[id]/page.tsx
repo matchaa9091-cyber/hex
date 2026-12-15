@@ -2,7 +2,7 @@ import ProfileDetailPageClient from "@/screens/ProfileDetailPage";
 import { fetchAllProfiles, fetchProfileById } from "@/data/allProfiles";
 import type { Metadata, ResolvingMetadata } from 'next';
 import { slugify } from "@/lib/utils";
-import { notFound, permanentRedirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { getProfileType, PROFILE_TYPE_PAGES } from "@/lib/profile-type";
 import type { ProfileType } from "@/types/profile";
@@ -52,9 +52,8 @@ export async function generateMetadata(
 
   if (!profile) {
     return {
-      title: 'Profile Not Found | Hex Escorts UG',
+      title: "Hex Escorts UG | Verified Escorts Directory",
       robots: { index: false, follow: false },
-      alternates: { canonical: null },
     };
   }
 
@@ -80,8 +79,11 @@ export default async function Page({ params }: Props) {
   
   const profile = await fetchProfileById(id);
 
+  // SEO (2026-12-15): deleted/unknown profile slugs previously returned a
+  // bare 404 (GSC "Not found" backlog). 301 them to the directory instead so
+  // link equity flows to a live, relevant page.
   if (!profile) {
-    notFound();
+    permanentRedirect("/directory");
   }
 
   // SEO Optimization: If accessed via ID instead of Slug, redirect to Slug
