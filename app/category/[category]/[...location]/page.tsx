@@ -32,7 +32,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    keywords: `${categoryName.toLowerCase()} escorts in ${locationName}, ${locationName} ${categoryName.toLowerCase()} call girls, ${categoryName.toLowerCase()} hookups ${locationName}`,
     openGraph: {
       title,
       description,
@@ -44,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical,
     },
     robots: {
-      index: isKnownLocation(city, suburb),
+      index: await isKnownLocation(city, suburb, categorySlug),
       follow: true,
     }
   }

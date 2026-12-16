@@ -34,7 +34,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    keywords: `${categoryName.toLowerCase()} escorts, ${categoryName.toLowerCase()} call girls uganda, hookups uganda, escorts in kampala`,
     openGraph: {
       title,
       description,
