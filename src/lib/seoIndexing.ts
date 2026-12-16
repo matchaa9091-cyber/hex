@@ -3,8 +3,11 @@ import {
   CITY_AREAS,
   KAMPALA_AREAS,
   locationMatches,
+  matchProfilesByLocation,
   normalizeLocation,
 } from "@/lib/locationMatcher";
+import { fetchAllProfiles } from "@/data/allProfiles";
+import { matchesCategory } from "@/lib/listingSchema";
 
 // Cities that appear in the sitemap but do not yet have detailed suburb data.
 const EXTRA_SITEMAP_CITIES = new Set([
@@ -21,11 +24,12 @@ const STATIC_LOCATION_SLUGS = new Set(
 );
 
 /**
- * Decide whether a location URL is a real, indexable place. Unknown location
- * URLs still render a 200 page with travel/outcall companions, but are marked
- * noindex so they do not create thin duplicate pages in search results.
+ * Is this a recognised place in our location taxonomy (city or Kampala area)?
+ * This is a *necessary* condition for indexability, but no longer *sufficient*:
+ * a recognised place with zero resident profiles is a thin doorway page and must
+ * be noindexed (see hasResidentProfiles below).
  */
-export function isKnownLocation(city?: string | null, suburb?: string | null): boolean {
+function isRecognisedPlace(city?: string | null, suburb?: string | null): boolean {
   const normCity = normalizeLocation(city);
   if (!normCity) return false;
 
@@ -40,4 +44,52 @@ export function isKnownLocation(city?: string | null, suburb?: string | null): b
 
   const areas = cityAreas || KAMPALA_AREAS;
   return isKnownCity && areas.some((area) => locationMatches(normSuburb, area));
+}
+
+/**
+ * Does this location have at least one RESIDENT (non-travel-fallback) profile,
+ * optionally of a given category? This is the anti-doorway gate: a page that
+ * ranks for "{category} escorts in {city}" but lists zero resident companions is
+ * scaled/thin content and must not be indexable.
+ *
+ * "Resident" is defined by the matcher's directProfiles result — travel/outcall
+ * fallbacks (isFallback === true) are deliberately NOT counted, because a page
+ * populated only by "escorts available anywhere in Uganda" has no location
+ * specificity and duplicates dozens of other pages.
+ */
+export async function hasResidentProfiles(
+  city?: string | null,
+  suburb?: string | null,
+  category?: string | null
+): Promise<boolean> {
+  const allProfiles = await fetchAllProfiles();
+  const result = matchProfilesByLocation(allProfiles, city, suburb);
+
+  const residents = result.directProfiles;
+  if (!residents || residents.length === 0) return false;
+
+  if (!category) return true;
+
+  const cat = category.toLowerCase();
+  return residents.some((profile) => matchesCategory(profile, cat));
+}
+
+/**
+ * Decide whether a location URL is a real, indexable place. A URL is indexable
+ * only when BOTH hold:
+ *   1. it maps to a recognised place in our taxonomy, AND
+ *   2. it has resident profiles (for category pages: resident profiles of that
+ *      category).
+ *
+ * Unknown or resident-less locations still render a usable 200 page (travel/
+ * outcall companions) but are marked noindex so they do not create thin
+ * duplicate doorway pages in search results.
+ */
+export async function isKnownLocation(
+  city?: string | null,
+  suburb?: string | null,
+  category?: string | null
+): Promise<boolean> {
+  if (!isRecognisedPlace(city, suburb)) return false;
+  return hasResidentProfiles(city, suburb, category);
 }

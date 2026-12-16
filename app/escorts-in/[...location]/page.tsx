@@ -32,7 +32,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: pageTitle,
     description: pageDesc,
-    keywords: `escorts in ${locationName}, ${locationName} escorts, call girls ${locationName}, hookups ${locationName}, ${locationName} escort girls`,
     openGraph: {
       title: pageTitle,
       description: pageDesc,
@@ -44,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: `https://www.hexescortsug.com/escorts-in/${routePath}`,
     },
     robots: {
-      index: isKnownLocation(city, suburb),
+      index: await isKnownLocation(city, suburb),
       follow: true,
     }
   }
