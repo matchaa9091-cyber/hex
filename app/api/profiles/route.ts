@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { slugify } from "@/lib/utils";
 import { normalizeProfileType } from "@/lib/profile-type";
+import { isAdminAuthorized, unauthorized } from "@/lib/adminAuth";
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_D1_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID || "b07234f65853d0f9f8e6fa1896cf06db";
 const DB_ID = process.env.CLOUDFLARE_D1_DATABASE_ID || "9914bf44-9661-4a24-903f-d49c73d6b1fe";
@@ -50,7 +51,15 @@ async function executeD1Query(sql: string, params: any[] = []) {
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const isAdmin = searchParams.get("admin") === "true";
+    // (2026-12-19 SECURITY) `admin=true` includes profile PASSCODES, which are
+    // the credential for the "Edit my profile" flow. That must never be
+    // readable anonymously. Any unauthenticated admin=true request is rejected;
+    // the public listing (no admin param) keeps working unchanged.
+    const wantsAdmin = searchParams.get("admin") === "true";
+    if (wantsAdmin && !isAdminAuthorized(req)) {
+      return unauthorized();
+    }
+    const isAdmin = wantsAdmin;
 
     const sql = isAdmin
       ? "SELECT * FROM profiles ORDER BY is_boosted DESC, is_pinned DESC, created_at DESC;"
@@ -114,6 +123,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (!isAdminAuthorized(req)) return unauthorized();
   try {
     const body = await req.json();
     const id = body.id || `prof-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
@@ -221,6 +231,7 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
+  if (!isAdminAuthorized(req)) return unauthorized();
   try {
     const { id, field, value } = await req.json();
     if (!id || !field) {
@@ -303,6 +314,7 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (!isAdminAuthorized(req)) return unauthorized();
   try {
     const { id } = await req.json();
     if (!id) {
