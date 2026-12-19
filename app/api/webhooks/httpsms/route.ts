@@ -4,6 +4,56 @@ import { parseMobileMoneySms } from "@/lib/httpsms/parser";
 import { executeD1Query } from "@/lib/d1";
 import { activateApplication, getPendingApplications } from "@/lib/httpsms/activate";
 
+
+// (2026-12-19 SECURITY) The webhook previously trusted any unsigned POST, so
+// anyone could POST a fake "payment received" SMS and activate their own
+// application for free. httpSMS signs every webhook with an HS256 JWT in the
+// Authorization header, keyed by the "Signing Key" set in the httpSMS
+// dashboard. We verify it when HTTPSMS_WEBHOOK_SECRET is configured; if the
+// secret is not set yet the endpoint keeps working but logs a warning so the
+// owner can enable signing without breaking live payments.
+async function verifyWebhook(req: Request, rawBody: string): Promise<boolean> {
+  const secret = process.env.HTTPSMS_WEBHOOK_SECRET || "";
+  if (!secret) {
+    console.warn("[httpSMS Webhook] HTTPSMS_WEBHOOK_SECRET not set — accepting unsigned webhook");
+    return true;
+  }
+  const auth = req.headers.get("authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : auth.trim();
+  if (!token) return false;
+
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const [headerB64, payloadB64, sigB64] = parts;
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const b64url = (s: string) =>
+      s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=");
+    const sig = Uint8Array.from(atob(b64url(sigB64)), (c) => c.charCodeAt(0));
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      sig,
+      enc.encode(`${headerB64}.${payloadB64}`)
+    );
+    if (!valid) return false;
+
+    // Reject expired tokens (httpSMS tokens are short-lived).
+    const payload = JSON.parse(atob(b64url(payloadB64)));
+    if (payload?.exp && Date.now() / 1000 > Number(payload.exp)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function GET() {
   return NextResponse.json({
     status: "active",
@@ -14,7 +64,11 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    if (!(await verifyWebhook(req, rawBody))) {
+      return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
+    }
+    const body = rawBody ? JSON.parse(rawBody) : {};
 
     // Extract message fields from httpSMS payload structure
     const data = body?.data || body;
