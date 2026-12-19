@@ -8,8 +8,6 @@ export const metadata: Metadata = {
   title: "Rates & Booking Guide Uganda | What Affects Companion Pricing",
   description:
     "Understand how companion rates work in Uganda: duration, incall or outcall, location, travel time and what to confirm before you book. Clear advice, no guesswork.",
-  keywords:
-    "escort rates Uganda, Kampala companion prices, booking guide Uganda, incall outcall rates, escort pricing explained",
   alternates: { canonical: "https://www.hexescortsug.com/price-guide" },
 };
 
