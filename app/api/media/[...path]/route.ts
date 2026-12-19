@@ -10,10 +10,26 @@ export async function GET(request: Request, { params }: { params: { path: string
   }
 
   const mediaPath = params.path.join('/');
-  
-  // Check if file exists in our local backup folder
-  const localFilePath = path.join(process.cwd(), 'public', 'storage', mediaPath);
-  
+
+  // (2026-12-19 SECURITY) Reject traversal: `../` segments, absolute paths and
+  // backslashes could escape public/storage and read arbitrary files on the
+  // server filesystem. Only a plain relative media path is allowed.
+  if (
+    mediaPath.includes('..') ||
+    mediaPath.startsWith('/') ||
+    mediaPath.includes('\\') ||
+    mediaPath.includes('\0')
+  ) {
+    return new NextResponse('Not found', { status: 404 });
+  }
+
+  const storageRoot = path.join(process.cwd(), 'public', 'storage');
+  const localFilePath = path.normalize(path.join(storageRoot, mediaPath));
+  // Final containment check: the resolved path must sit inside storageRoot.
+  if (!localFilePath.startsWith(storageRoot + path.sep)) {
+    return new NextResponse('Not found', { status: 404 });
+  }
+
   if (fs.existsSync(localFilePath)) {
     try {
       const fileBuffer = fs.readFileSync(localFilePath);
