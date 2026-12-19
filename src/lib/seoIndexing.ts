@@ -8,6 +8,7 @@ import {
 } from "@/lib/locationMatcher";
 import { fetchAllProfiles } from "@/data/allProfiles";
 import { matchesCategory } from "@/lib/listingSchema";
+import { getCitySeo } from "@/data/locationSeo";
 
 // Cities that appear in the sitemap but do not yet have detailed suburb data.
 const EXTRA_SITEMAP_CITIES = new Set([
@@ -91,5 +92,31 @@ export async function isKnownLocation(
   category?: string | null
 ): Promise<boolean> {
   if (!isRecognisedPlace(city, suburb)) return false;
+
+  // (2026-12-19) A city page that carries hand-written editorial copy — several
+  // paragraphs of real local detail plus FAQs — is NOT a thin doorway page and
+  // must stay indexable even when it has no resident profiles yet. Gating it on
+  // residents alone deindexed pages that were actively earning traffic
+  // (/escorts-in/mbale, /escorts-in/tororo, /escorts-in/lira, ...).
+  //
+  // The exemption is deliberately narrow: only top-level curated city pages,
+  // never suburbs (which have no editorial copy) and never category x city
+  // pages (which are the scaled template surface).
+  if (!suburb && !category && hasCuratedCityCopy(city)) {
+    return true;
+  }
+
   return hasResidentProfiles(city, suburb, category);
+}
+
+/**
+ * Does this city have hand-written editorial copy in CITY_SEO?
+ * Only the 17 curated cities do; everything else falls back to a generated
+ * template and must still pass the resident-profile gate.
+ */
+function hasCuratedCityCopy(city?: string | null): boolean {
+  const normCity = normalizeLocation(city);
+  if (!normCity) return false;
+  const seo = getCitySeo(normCity);
+  return Boolean(seo && seo.body && seo.body.length >= 3);
 }

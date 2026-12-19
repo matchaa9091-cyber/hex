@@ -2,7 +2,7 @@ import ProfileDetailPageClient from "@/screens/ProfileDetailPage";
 import { fetchAllProfiles, fetchProfileById } from "@/data/allProfiles";
 import type { Metadata, ResolvingMetadata } from 'next';
 import { slugify } from "@/lib/utils";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { getProfileType, PROFILE_TYPE_PAGES } from "@/lib/profile-type";
 import type { ProfileType } from "@/types/profile";
@@ -62,7 +62,6 @@ export async function generateMetadata(
   return {
     title: seo.title,
     description: seo.description,
-    keywords: seo.keywords,
     openGraph: {
       title: `${profile.name} - Verified ${seo.entity} in ${profile.location}`,
       description: seo.ogDescription,
@@ -71,7 +70,7 @@ export async function generateMetadata(
     alternates: {
       canonical: `https://www.hexescortsug.com/profile/${slugify(profile.name)}`,
     },
-  }
+  };
 }
 
 export default async function Page({ params }: Props) {
@@ -79,11 +78,13 @@ export default async function Page({ params }: Props) {
   
   const profile = await fetchProfileById(id);
 
-  // SEO (2026-12-15): deleted/unknown profile slugs previously returned a
-  // bare 404 (GSC "Not found" backlog). 301 them to the directory instead so
-  // link equity flows to a live, relevant page.
+  // SEO (2026-12-19): a deleted/unknown profile must return a real 404.
+  // The 2026-12-15 change redirected these to /directory instead, which
+  // produced hundreds of "Soft 404" reports in GSC (Google rejects a redirect
+  // to an unrelated page as a valid replacement for missing content). A clean
+  // 404 is the honest signal and is removed from the index correctly.
   if (!profile) {
-    permanentRedirect("/directory");
+    notFound();
   }
 
   // SEO Optimization: If accessed via ID instead of Slug, redirect to Slug

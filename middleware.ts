@@ -3,10 +3,10 @@ import type { NextRequest } from 'next/server';
 import { resolveCanonicalLocationRoute } from '@/lib/locationCanonicalizer';
 
 function resolveCanonicalPath(pathname: string): string {
-  // Consolidate standalone /escorts-in to the homepage while keeping /escorts-in/<city> live.
-  if (pathname === '/escorts-in' || pathname === '/escorts-in/') {
-    return '/';
-  }
+  // /escorts-in is a live, indexable national location hub (restored 2026-12-19).
+  // It must NOT be redirected to /. The 2026-12-12 301 was reverted because it
+  // destroyed the site's second-largest page (1,625 clicks recorded in GSC) and
+  // transferred the homepage's demotion onto it.
 
   // Permanently redirect misspelled "kisasi" location URLs to "kisaasi"
   return pathname.replace(
@@ -61,9 +61,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/hx-ctrl-7k9', request.url));
   }
 
-  // SEO Redirect: Old /location/ routes consolidated to homepage
-  if (pathname === '/location' || pathname === '/location/' || pathname.startsWith('/location/')) {
-    return NextResponse.redirect(new URL('/', request.url), 301);
+  // SEO Redirect: legacy /location/<city> URLs previously went to the homepage.
+  // They earned real traffic (/location/mukono: 81 clicks), so send them to the
+  // equivalent live location page instead of dumping them on a demoted homepage.
+  if (pathname === '/location' || pathname === '/location/') {
+    return NextResponse.redirect(new URL('/escorts-in', request.url), 301);
+  }
+  if (pathname.startsWith('/location/')) {
+    const legacyPath = pathname.replace(/^\/location\//, '');
+    return NextResponse.redirect(new URL(`/escorts-in/${legacyPath}`, request.url), 301);
   }
 
   const res = NextResponse.next();
