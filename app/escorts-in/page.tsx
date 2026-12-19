@@ -72,7 +72,12 @@ function titleCase(value: string) {
 export default async function EscortsInHubPage() {
   let profiles: { location?: string | null }[] = [];
   try {
-    profiles = await fetchAllProfiles(undefined, true);
+    // NOTE (2026-12-19): must NOT pass `fresh=true` here. That path uses a
+    // `no-store` fetch, and this page is prerendered static with
+    // `revalidate = 60` — Next throws "Page changed from static to dynamic at
+    // runtime" and the worker serves its emergency fallback instead of the
+    // page. The default path uses the tagged 1-hour cache, like the city pages.
+    profiles = await fetchAllProfiles();
   } catch {
     profiles = [];
   }
