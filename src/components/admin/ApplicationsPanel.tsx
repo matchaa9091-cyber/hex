@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adminHeaders } from "@/lib/adminClient";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, Loader2, RefreshCw, Phone, MapPin, User, Crown, Zap } from "lucide-react";
 
@@ -48,7 +49,7 @@ export default function ApplicationsPanel() {
   const handleSyncHttpSms = async () => {
     setSyncingPayments(true);
     try {
-      const res = await fetch("/api/payments/sync", { method: "POST" });
+      const res = await fetch("/api/payments/sync", { method: "POST", headers: adminHeaders() });
       const data = await res.json();
       if (res.ok && data.success) {
         alert(data.message || "Synced messages from httpSMS!");
@@ -72,7 +73,7 @@ export default function ApplicationsPanel() {
     try {
       const res = await fetch("/api/payments", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ paymentId, applicationId: appId }),
       });
       const data = await res.json();
@@ -94,7 +95,7 @@ export default function ApplicationsPanel() {
 
   const fetchPayments = async () => {
     try {
-      const res = await fetch("/api/payments");
+      const res = await fetch("/api/payments", { headers: adminHeaders() });
       if (res.ok) {
         const data = await res.json();
         setPayments(Array.isArray(data) ? data : []);
@@ -107,7 +108,7 @@ export default function ApplicationsPanel() {
   const fetchApplications = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/applications");
+      const res = await fetch("/api/applications", { headers: adminHeaders() });
       if (res.ok) {
         const data = await res.json();
         const all = Array.isArray(data) ? data : [];
@@ -152,7 +153,7 @@ export default function ApplicationsPanel() {
     try {
       const res = await fetch("/api/payments/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           applicationId: app.id,
           phone: app.payment_phone || app.phone,
@@ -200,14 +201,14 @@ export default function ApplicationsPanel() {
       // Create live profile in Cloudflare D1
       await fetch("/api/profiles", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(profilePayload),
       });
 
       // Update application status in R2
       await fetch("/api/applications", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ id: app.id, status: "approved" }),
       });
 
@@ -225,7 +226,7 @@ export default function ApplicationsPanel() {
     try {
       await fetch("/api/applications", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ id, status: "rejected" }),
       });
     } catch (err) {
