@@ -6,11 +6,22 @@ import { slugify } from "@/lib/utils";
 
 export async function POST(req: Request) {
   try {
-    const { profileId, passcode, updates } = await req.json();
+    const { profileId, passcode, updates: rawUpdates } = await req.json();
+
+    // (2026-12-19) `updates` was dereferenced without a check — a body without
+    // it threw a TypeError that surfaced as a 500. Validate it up front.
+    const updates = (rawUpdates && typeof rawUpdates === "object") ? rawUpdates : null;
 
     if (!profileId || !passcode) {
       return NextResponse.json(
         { success: false, error: "Profile ID and passcode are required." },
+        { status: 400 }
+      );
+    }
+
+    if (!updates) {
+      return NextResponse.json(
+        { success: false, error: "No update payload provided." },
         { status: 400 }
       );
     }
