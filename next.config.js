@@ -26,11 +26,10 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      {
-        source: '/location/:path*',
-        destination: '/',
-        permanent: true,
-      },
+      // (2026-12-19) /location/* is handled in middleware so each legacy city
+      // URL lands on its live /escorts-in/<city> page. It is NOT blanket-sent
+      // to the homepage any more — that path only existed to feed the demoted
+      // homepage and threw away pages that were still earning clicks.
       {
         source: '/sitemap.txt',
         destination: '/sitemap.xml',
@@ -65,7 +64,7 @@ const nextConfig = {
           },
         ],
       },
-    ];
+    ]
   },
   // Force trailing slash for consistency (better for SEO consolidation)
   trailingSlash: false,

@@ -12,7 +12,6 @@ const page = PROFILE_TYPE_PAGES.agency;
 export const metadata: Metadata = {
   title: page.title,
   description: page.description,
-  keywords: page.keywords,
   alternates: { canonical: `https://www.hexescortsug.com${page.path}` },
 };
 

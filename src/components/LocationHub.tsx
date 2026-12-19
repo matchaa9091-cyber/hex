@@ -7,6 +7,10 @@ import Link from "next/link";
 // keyword-stuffing / scaled-content signal.
 const cityHubs = ["kampala", "entebbe", "jinja"];
 
+// The national location index hub. Linked from every page's footer so the
+// restored /escorts-in page is crawlable from anywhere on the site.
+const locationIndexHub = { href: "/escorts-in", label: "All Locations in Uganda" };
+
 const categoryHubs = [
   { slug: "vip", label: "VIP Escorts" },
   { slug: "massage", label: "Massage Escorts" },
@@ -32,6 +36,13 @@ const LocationHub = () => {
       className="mt-12 pt-8 border-t border-gray-900/50"
     >
       <div className="flex flex-wrap justify-center md:justify-start gap-x-5 gap-y-2">
+        <Link
+          href={locationIndexHub.href}
+          prefetch={false}
+          className="text-pink-400 hover:text-pink-300 transition-colors text-[11px] font-semibold"
+        >
+          {locationIndexHub.label}
+        </Link>
         {cityHubs.map((city) => (
           <Link
             key={city}

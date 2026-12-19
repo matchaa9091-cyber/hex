@@ -12,7 +12,9 @@ export default function robots(): MetadataRoute.Robots {
           '/admin-panel/',
           '/hx-ctrl-7k9/',
           '/hx-ctrl-partner/',
-          '/location/',
+          // (2026-12-19) /location/* is intentionally NOT disallowed: those URLs
+          // 301 to live pages, and Google needs to crawl a redirect to see it.
+          // Disallowing them hid the redirect target from the crawler entirely.
         ],
       }
     ],

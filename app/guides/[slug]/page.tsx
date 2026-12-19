@@ -16,7 +16,6 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return {
     title: guide.title,
     description: guide.description,
-    keywords: guide.keywords,
     alternates: { canonical: `https://www.hexescortsug.com/guides/${guide.slug}` },
     openGraph: {
       title: guide.title,
