@@ -2,8 +2,10 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
 import { activateApplication } from "@/lib/httpsms/activate";
+import { isAdminAuthorized, unauthorized } from "@/lib/adminAuth";
 
-export async function GET() {
+export async function GET(req: Request) {
+  if (!isAdminAuthorized(req)) return unauthorized();
   try {
     const rows = await executeD1Query(`
       SELECT * FROM httpsms_payments 
@@ -17,6 +19,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!isAdminAuthorized(req)) return unauthorized();
   try {
     const body = await req.json();
     const { paymentId, applicationId } = body;
