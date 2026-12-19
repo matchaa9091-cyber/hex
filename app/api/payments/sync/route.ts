@@ -2,11 +2,13 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
 import { parseMobileMoneySms } from "@/lib/httpsms/parser";
+import { isAdminAuthorized, unauthorized } from "@/lib/adminAuth";
 
 const HTTPSMS_API_KEY = process.env.HTTPSMS_API_KEY || "";
 const HTTPSMS_PHONE_NUMBER = process.env.HTTPSMS_PHONE_NUMBER || "+256765040502";
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!isAdminAuthorized(req)) return unauthorized();
   try {
     if (!HTTPSMS_API_KEY) {
       return NextResponse.json({ error: "Missing HTTPSMS_API_KEY" }, { status: 500 });
