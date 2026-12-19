@@ -157,10 +157,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     let matchedCity = '';
     let matchedSuburb = '';
 
-    // Check Kampala Suburbs first (includes phonetic/spelling aliases like kisasi -> kisaasi)
-    const foundSuburb = kampalaSuburbs.find(
-      (sub) => profileLoc.includes(sub) || sub.includes(profileLoc) || locationMatches(profileLoc, sub)
-    );
+    // (2026-12-19) Strict matching only. The previous `sub.includes(profileLoc)`
+    // made a profile located simply "Kampala" match "old kampala" (a substring of
+    // "old kampala"), which pulled /escorts-in/kampala/old-kampala into the
+    // sitemap while the page itself correctly rendered `noindex` — a conflict
+    // that wastes crawl budget on a URL we asked Google not to index.
+    const foundSuburb = kampalaSuburbs.find((sub) => locationMatches(profileLoc, sub));
     if (foundSuburb) {
       matchedCity = 'kampala';
       matchedSuburb = foundSuburb;
@@ -178,7 +180,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Check other cities against their known suburbs/aliases.
       const foundCity = cities.find((c) => {
         const areas = CITY_AREAS[c] || [c];
-        return areas.some((area) => profileLoc.includes(area) || area.includes(profileLoc));
+        return areas.some((area) => locationMatches(profileLoc, area));
       });
       if (foundCity) {
         matchedCity = foundCity;
