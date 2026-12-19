@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server";
+import { isAdminAuthorized, unauthorized } from "@/lib/adminAuth";
 
 const R2_ACCOUNT_ID = process.env.CLOUDFLARE_D1_ACCOUNT_ID || "b07234f65853d0f9f8e6fa1896cf06db";
 const R2_BUCKET = process.env.CLOUDFLARE_R2_BUCKET || "hexescorts-media";
@@ -79,7 +80,10 @@ async function saveApplicationsToR2(apps: any[]) {
 }
 
 // ── Route handlers ──────────────────────────────────────────────────────────
-export async function GET() {
+export async function GET(req: Request) {
+  // (2026-12-19 SECURITY) The list contains applicant phone numbers and
+  // passcodes. Only the admin panel needs it, so require the admin key.
+  if (!isAdminAuthorized(req)) return unauthorized();
   const apps = await getApplicationsFromR2();
   return NextResponse.json(apps);
 }
@@ -117,8 +121,32 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  // (2026-12-19 SECURITY) PATCH used to accept ANY field on ANY application, so
+  // anyone could set status:"approved" on their own application for free.
+  //
+  // The public payment flow legitimately PATCHes its own application with the
+  // payment method / phone / transaction id and status "pending_verification".
+  // That narrow field set is still allowed without a key; everything else
+  // (approved, rejected, arbitrary fields) requires the admin key.
+  const PUBLIC_PATCH_FIELDS = new Set([
+    "payment_method",
+    "payment_phone",
+    "transaction_id",
+  ]);
   try {
-    const { id, ...updates } = await req.json();
+    const body = await req.json();
+    const { id, ...updates } = body;
+
+    if (!isAdminAuthorized(req)) {
+      const keys = Object.keys(updates);
+      const onlyPaymentFields = keys.every((k) => PUBLIC_PATCH_FIELDS.has(k));
+      const statusOk =
+        updates.status === undefined || updates.status === "pending_verification";
+      if (!onlyPaymentFields || !statusOk) {
+        return unauthorized();
+      }
+    }
+
     if (!id) return NextResponse.json({ error: "Application ID required" }, { status: 400 });
 
     const apps    = await getApplicationsFromR2();
