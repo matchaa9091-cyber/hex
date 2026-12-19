@@ -113,9 +113,11 @@ const mismatch = results.filter((row) => row.status === 200 && !row.canonicalMis
 const errorContent = results.filter((row) => row.status === 200 && row.errorMatches.length > 0);
 const thin = results.filter((row) => row.status === 200 && row.words < 200);
 
-// Validate standalone /escorts-in redirect, restored /escorts-in/<city> 200s, kisasi normalization, and missing-profile 404.
+// Validate the restored /escorts-in hub, /escorts-in/<city> 200s, kisasi normalization, and missing-profile 404.
 const guardChecks = [
-  { path: "/escorts-in", expectedStatus: [301], expectedLocation: "/" },
+  // (2026-12-19) /escorts-in is a live indexable hub again — it must return 200,
+  // not the 301 the December redirect introduced.
+  { path: "/escorts-in", expectedStatus: [200] },
   { path: "/escorts-in/kampala", expectedStatus: [200] },
   { path: "/escorts-in/kampala/kisasi", expectedStatus: [301], expectedLocation: "/escorts-in/kampala/kisaasi" },
   { path: "/vip-escorts-in/kisasi", expectedStatus: [301], expectedLocation: "/vip-escorts-in/kisaasi" },
@@ -135,7 +137,9 @@ for (const guard of guardChecks) {
   }
 }
 
-const forbiddenInSitemap = ["/escorts-in", "/escorts-in/kisasi", "/vip-escorts-in/kisasi"].filter((p) =>
+// (2026-12-19) /escorts-in is a live indexable hub and MUST be in the sitemap;
+// only its misspelled variants remain forbidden.
+const forbiddenInSitemap = ["/escorts-in/kisasi", "/vip-escorts-in/kisasi"].filter((p) =>
   pathsInSitemap.has(p)
 );
 
