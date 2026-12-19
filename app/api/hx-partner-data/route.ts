@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { staticProfiles } from "@/data/staticProfiles";
+import { isAdminAuthorized, unauthorized } from "@/lib/adminAuth";
 
 // MASTER KILL-SWITCH: Set to false to immediately render this API dead
 const IS_PARTNER_DASH_ENABLED = true;
 
-const PARTNER_PASSWORD = "Kakomando.";
+// (2026-12-19 SECURITY) The old code hardcoded a partner password in a PUBLIC
+// repo and compared it in plain text. Removed — this endpoint returns every
+// profile's real phone number, so it is now gated by the HX_ADMIN_KEY secret.
 
 function maskPhone(phone?: string | null): string {
   if (!phone) return "";
@@ -110,12 +113,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
   }
 
-  try {
-    const { password } = await req.json();
+  // Require the shared admin key (Bearer or x-hx-admin-key header).
+  if (!isAdminAuthorized(req)) return unauthorized();
 
-    if (password !== PARTNER_PASSWORD) {
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
-    }
+  try {
 
     // Return full profile data including real contact details
     const sanitizedProfiles = staticProfiles.map(p => ({
