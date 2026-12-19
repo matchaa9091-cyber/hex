@@ -72,20 +72,49 @@ async function uploadToR2(key: string, body: ArrayBuffer, contentType: string): 
   return `${R2_PUBLIC_URL}/${key}`;
 }
 
+// (2026-12-19 SECURITY) This endpoint is used by public applicants before they
+// have any credential, so it cannot require the admin key. It previously accepted
+// an arbitrary `folder` (path traversal into the R2 bucket) and an arbitrary
+// extension (e.g. .html -> same-origin-adjacent stored XSS), with no size cap.
+// Now: folder is an allowlist, extension is derived from the MIME type, and both
+// size and type are bounded.
+const ALLOWED_FOLDERS = new Set(["profile-images", "ad-images", "applications"]);
+const ALLOWED_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
+
 export async function POST(req: Request) {
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File;
-    const folder = (formData.get("folder") as string) || "profile-images";
+    const requestedFolder = (formData.get("folder") as string) || "profile-images";
+    const folder = ALLOWED_FOLDERS.has(requestedFolder) ? requestedFolder : "profile-images";
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: "File too large (max 25 MB)" }, { status: 413 });
+    }
+
+    const contentType = (file.type || "").toLowerCase();
+    const ext = ALLOWED_TYPES[contentType];
+    if (!ext) {
+      return NextResponse.json(
+        { error: "Unsupported file type. Allowed: JPEG, PNG, WEBP, GIF, MP4, WEBM." },
+        { status: 415 }
+      );
+    }
+
     const arrayBuffer = await file.arrayBuffer();
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
-    const contentType = file.type || "image/jpeg";
 
     const fileUrl = await uploadToR2(fileName, arrayBuffer, contentType);
 
