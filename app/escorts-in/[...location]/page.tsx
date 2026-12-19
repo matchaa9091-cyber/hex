@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       index: await isKnownLocation(city, suburb),
       follow: true,
     }
-  }
+  };
 }
 
 export default async function EscortsInLocationPage({ params }: Props) {
@@ -93,7 +93,7 @@ export default async function EscortsInLocationPage({ params }: Props) {
 
   const cityLabel = city.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   const breadcrumbItems = [
-    { label: "Escorts in Uganda", href: "/" },
+    { label: "Escorts in Uganda", href: "/escorts-in" },
     ...(suburb
       ? [
           { label: cityLabel, href: `/escorts-in/${params.location[0]}` },

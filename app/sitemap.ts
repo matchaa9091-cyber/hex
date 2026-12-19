@@ -4,6 +4,7 @@ import { fetchAllProfiles } from '@/data/allProfiles';
 import { CITY_AREAS, KAMPALA_AREAS, locationMatches } from '@/lib/locationMatcher';
 import { getProfileType } from '@/lib/profile-type';
 import type { ProfileCategoryType } from '@/types/profile';
+import { CITY_SEO } from '@/data/locationSeo';
 
 // Render on every request so profile edits/new profiles are reflected in
 // lastmod immediately. The worker edge cache (keyed by DO generation) still
@@ -40,6 +41,16 @@ const cities = [
 ];
 
 const kampalaSuburbs = KAMPALA_AREAS.filter((area) => area !== 'kampala');
+
+// Top-level city pages that carry hand-written editorial copy (see CITY_SEO).
+// These are genuine content pages and stay in the sitemap even when they have
+// zero resident profiles right now.
+// NOTE: CITY_SEO contains both "fort-portal" and "fort portal" (an alias key).
+// Only slug-safe keys may become sitemap URLs — a key with a space would emit
+// an invalid URL.
+const CURATED_SITEMAP_CITIES = new Set<string>(
+  Object.keys(CITY_SEO).filter((key) => /^[a-z0-9-]+$/.test(key))
+);
 
 const slugify = (text: string) => text.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
 
@@ -105,6 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static Pages
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, lastModified: profileDrivenLastMod(STATIC_LASTMOD.home), changeFrequency: 'daily', priority: 1 },
+    { url: `${BASE_URL}/escorts-in`, lastModified: new Date(STATIC_LASTMOD.escortsIn), changeFrequency: 'daily', priority: 0.95 },
     { url: `${BASE_URL}/about`, lastModified: new Date(STATIC_LASTMOD.about), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/faq`, lastModified: new Date(STATIC_LASTMOD.faq), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/become-escort`, lastModified: new Date(STATIC_LASTMOD.becomeEscort), changeFrequency: 'monthly', priority: 0.8 },
@@ -220,10 +232,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   });
 
-  // 3. Active Location Pages. Only cities with actual resident profiles are
-  // emitted: a named city page with zero resident companions is a thin doorway
-  // page and must NOT be invited into the index via the sitemap.
+  // 3. Active Location Pages. Cities with resident profiles are always emitted.
+  // (2026-12-19) Top-level city pages that carry hand-written editorial copy
+  // (the 17 curated CITY_SEO cities) are also emitted even with zero residents
+  // right now: they are genuine content pages, not doorway pages, and they were
+  // earning traffic before the December cleanse deindexed them. Suburbs and
+  // category x city combinations still require a resident profile.
   const sitemapCities = new Set<string>(Array.from(activeCities));
+  for (const curatedCity of Array.from(CURATED_SITEMAP_CITIES)) {
+    sitemapCities.add(curatedCity);
+  }
   const locationUrls: MetadataRoute.Sitemap = Array.from(sitemapCities).map(city => ({
     url: `${BASE_URL}/escorts-in/${city}`,
     lastModified: new Date(locationLastMod.get(city) || STATIC_LASTMOD.escortsIn),
