@@ -9,14 +9,6 @@ export const metadata: Metadata = {
   title: "Hex Escorts Uganda | Verified Companions",
   description:
     "Uganda Escorts: Browse 100% verified Ugandan call girls in Kampala, Entebbe, Jinja & Mbarara. Real photos, verified direct WhatsApp contacts & discreet hookups.",
-  keywords: [
-    "uganda escorts",
-    "kampala escorts",
-    "verified escorts uganda",
-    "hex escorts",
-    "call girls uganda",
-    "vip escorts kampala"
-  ],
   verification: {
     google: [
       "yK9CcPdgopgidQRXcgWNfzSD-LUmEUh3IXlMEJyZgDE",
@@ -82,7 +74,7 @@ const ROOT_SCHEMA_JSON = JSON.stringify([
     "url": "https://www.hexescortsug.com/",
     "logo": "https://www.hexescortsug.com/logo.png",
     "image": "https://www.hexescortsug.com/logo.png",
-    "description": "Uganda's #1 verified escort directory. Find discreet Uganda escorts, sexy call girls, and verified companions in Kampala, Entebbe, Jinja, Mbarara and countrywide.",
+    "description": "Uganda's verified escort directory. Find discreet Uganda escorts, sexy call girls, and verified companions in Kampala, Entebbe, Jinja, Mbarara and countrywide.",
     "address": {
       "@type": "PostalAddress",
       "addressCountry": "UG",

@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   title: "Uganda Travel & Booking Guides | Hex Escorts UG",
   description:
     "Practical guides to Kampala neighbourhoods, Entebbe airport stopovers, Jinja weekends and safe booking in Uganda. Plan properly before you travel.",
-  keywords:
-    "Uganda travel guides, Kampala neighbourhood guide, Entebbe stopover, Jinja weekend, safe booking Uganda",
   alternates: { canonical: "https://www.hexescortsug.com/guides" },
 };
 
