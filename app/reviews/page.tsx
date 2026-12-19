@@ -8,8 +8,6 @@ export const metadata: Metadata = {
   title: "Reviews & Trust | How We Verify Profiles on Hex Escorts UG",
   description:
     "How profile verification works on Hex Escorts UG, how to read ratings and feedback, and how to report a listing. Honest information, no invented testimonials.",
-  keywords:
-    "verified escorts Uganda reviews, escort profile verification, Hex Escorts trust, report fake profile Uganda, companion feedback",
   alternates: { canonical: "https://www.hexescortsug.com/reviews" },
 };
 

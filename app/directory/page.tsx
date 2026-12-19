@@ -15,8 +15,6 @@ export const metadata: Metadata = {
   title: "Full Uganda Directory | Profiles, Cities, Areas & Categories",
   description:
     "Browse every verified profile, city, Kampala neighbourhood and category on Hex Escorts UG. Direct links to all locations and companion categories across Uganda.",
-  keywords:
-    "Uganda escort directory, all Kampala areas, escorts by city, escort categories Uganda, verified profiles directory",
   alternates: { canonical: "https://www.hexescortsug.com/directory" },
 };
 
