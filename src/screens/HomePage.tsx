@@ -95,8 +95,7 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
               </span>
             </span>
             <span className="block text-lg sm:text-2xl lg:text-xl xl:text-2xl font-bold mt-2 text-gray-300">
-              <span className="text-amber-400 font-extrabold mr-1.5 drop-shadow-sm">#1 Verified</span>
-              <span className="text-gray-100">Call Girls</span>
+              <span className="text-gray-100">Companions &amp; Call Girls in Uganda</span>
             </span>
           </h1>
 
@@ -274,7 +273,7 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
         {/* SEO Guide & Editorial Content Section */}
         <div className="mt-16 text-left prose prose-invert mx-auto max-w-4xl pt-8 pb-12 border-t border-gray-800 below-fold-section">
           <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-6 text-center">
-            Uganda Escorts: The Premier Directory of Verified Ugandan Call Girls
+            Uganda Escorts: A Plain-Spoken Directory of Ugandan Companions
           </h2>
           
           <div className="space-y-8 text-sm sm:text-base leading-relaxed text-gray-300">
@@ -287,13 +286,13 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
 
             <div>
               <h3 className="text-xl font-bold text-white mb-3">
-                100% Photo-Verified Ugandan Escorts (No Middlemen)
+                How Profiles Are Reviewed &amp; Contacted Directly
               </h3>
               <p>
                 In an online classifieds market flooded with misleading photos and dishonest intermediaries, 
-                <strong> Hex Escorts UG</strong> enforces a rigorous manual verification process. We ensure that every companion listed 
-                has authentic, unedited photos so the person you see on our website is the exact companion you meet in person. 
-                Best of all, we provide direct WhatsApp contact numbers with <strong>zero agency fees or commission middlemen</strong>. 
+                <strong> Hex Escorts UG</strong> manually reviews submitted listings before they go live. Profile photos are checked 
+                for consistency with the details on the page, and every companion can update her own listing through her private passcode. 
+                Direct WhatsApp contact numbers are published with <strong>no agency fees or commission middlemen</strong>. 
                 You chat, negotiate rates, and arrange your date directly with the companion of your choice.
               </p>
             </div>
@@ -378,7 +377,7 @@ const HomePage = ({ initialProfiles = [], shuffleSeed }: HomePageProps) => {
 
             <div>
               <h3 className="text-xl font-bold text-white mb-3">
-                100% Client Discretion &amp; Privacy Guaranteed
+                Discretion &amp; Privacy by Design
               </h3>
               <p>
                 We understand that privacy is paramount. Hex Escorts UG does not require client account registration, 
