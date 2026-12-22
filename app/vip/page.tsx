@@ -48,7 +48,7 @@ export default async function Page() {
   );
 
   return (
-    <main className="min-h-screen bg-black pt-4 pb-8">
+    <main className="min-h-screen bg-black pt-[88px] sm:pt-[98px] lg:pt-6 pb-8">
       <div className="container mx-auto px-4">
         <Breadcrumbs items={[{ label: "VIP Escorts", href: "/vip", current: true }]} />
         {faqSchema && (

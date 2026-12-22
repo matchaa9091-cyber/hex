@@ -22,7 +22,7 @@ export default async function Page() {
   const itemListSchema = buildItemListSchema(spaProfiles, page.schemaName, page.schemaType);
 
   return (
-    <main className="spa-executive-page min-h-screen pt-4 pb-8">
+    <main className="spa-executive-page min-h-screen pt-[88px] sm:pt-[98px] lg:pt-6 pb-8">
       <div className="container mx-auto px-4">
         <Breadcrumbs items={[{ label: page.breadcrumb, href: page.path, current: true }]} />
         {itemListSchema && (

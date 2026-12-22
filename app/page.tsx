@@ -10,14 +10,14 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Uganda Escorts & Kampala Escorts | Verified UG Call Girls",
   description:
-    "Uganda Escorts & Kampala Escorts: Browse 100% verified Ugandan call girls in Kampala & countrywide. Genuine photos, verified direct WhatsApp & discreet hookups.",
+    "Uganda Escorts & Kampala Escorts: Browse reviewed Ugandan call girl listings in Kampala & countrywide. Genuine photos, verified direct WhatsApp & discreet hookups.",
   alternates: {
     canonical: "https://www.hexescortsug.com/",
   },
   openGraph: {
     title: "Uganda Escorts & Kampala Escorts | Verified UG Call Girls",
     description:
-      "Browse 100% verified Ugandan call girls and escorts in Kampala, Entebbe, Jinja & across Uganda. Real photos, direct WhatsApp & discreet hookups.",
+      "Browse reviewed Ugandan call girl listings and escorts in Kampala, Entebbe, Jinja & across Uganda. Real photos, direct WhatsApp & discreet hookups.",
     url: "https://www.hexescortsug.com/",
     siteName: "Hex Escorts Uganda",
     type: "website",
