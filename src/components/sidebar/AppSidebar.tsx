@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, HelpCircle, UserPlus, Star, Send, Edit3, Flame, Info, Sparkles, Building2 } from "lucide-react";
+import { Home, HelpCircle, UserPlus, Star, Send, Edit3, Flame, Info, Sparkles, Building2, MapPin } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -31,6 +31,7 @@ interface MainItem {
 
 const mainItems: MainItem[] = [
   { title: "Home", path: "/", icon: Home },
+  { title: "Locations", path: "/escorts-in", icon: MapPin },
   { title: "VIP Escorts", path: "/vip", icon: Star },
   { title: "Spas", path: "/spas", icon: Sparkles },
   { title: "Escort Agencies", path: "/escorts-agency", icon: Building2 },

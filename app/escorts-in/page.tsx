@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { fetchAllProfiles } from "@/data/allProfiles";
+import { fetchAllProfiles, getGlobalShuffleSeed } from "@/data/allProfiles";
 import { CITY_SEO } from "@/data/locationSeo";
 import { KAMPALA_AREAS, locationMatches } from "@/lib/locationMatcher";
 import { categoryPath, CATEGORY_SLUGS } from "@/data/categorySeo";
+import { LocationProfilesHub } from "@/components/LocationProfilesHub";
 
 // /escorts-in is the national LOCATION INDEX hub: it exists to route visitors
 // (and crawlers) to the city and neighbourhood pages. It is deliberately NOT a
@@ -70,14 +71,15 @@ function titleCase(value: string) {
 }
 
 export default async function EscortsInHubPage() {
-  let profiles: { location?: string | null }[] = [];
+  let profiles: any[] = [];
+  const seed = getGlobalShuffleSeed();
   try {
     // NOTE (2026-12-19): must NOT pass `fresh=true` here. That path uses a
     // `no-store` fetch, and this page is prerendered static with
     // `revalidate = 60` — Next throws "Page changed from static to dynamic at
     // runtime" and the worker serves its emergency fallback instead of the
     // page. The default path uses the tagged 1-hour cache, like the city pages.
-    profiles = await fetchAllProfiles();
+    profiles = await fetchAllProfiles(seed);
   } catch {
     profiles = [];
   }
@@ -104,7 +106,7 @@ export default async function EscortsInHubPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-black pt-4 pb-8">
+    <main className="min-h-screen bg-black pt-[88px] sm:pt-[98px] lg:pt-6 pb-8">
       <div className="container mx-auto px-4">
         <Breadcrumbs items={breadcrumbItems} />
 
@@ -120,6 +122,8 @@ export default async function EscortsInHubPage() {
             contacts are on each profile.
           </p>
         </header>
+
+        <LocationProfilesHub profiles={profiles as any} cities={CITY_ORDER} />
 
         <section aria-labelledby="cities-heading" className="mb-12">
           <h2 id="cities-heading" className="text-lg sm:text-xl font-bold text-white mb-1">
