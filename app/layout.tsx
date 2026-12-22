@@ -8,7 +8,7 @@ import PostHogPageview from "./posthog-pageview";
 export const metadata: Metadata = {
   title: "Hex Escorts Uganda | Verified Companions",
   description:
-    "Uganda Escorts: Browse 100% verified Ugandan call girls in Kampala, Entebbe, Jinja & Mbarara. Real photos, verified direct WhatsApp contacts & discreet hookups.",
+    "Uganda Escorts: Browse reviewed Ugandan call girl listings in Kampala, Entebbe, Jinja & Mbarara. Real photos, verified direct WhatsApp contacts & discreet hookups.",
   verification: {
     google: [
       "yK9CcPdgopgidQRXcgWNfzSD-LUmEUh3IXlMEJyZgDE",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Hex Escorts Uganda | Verified Companions",
     description:
-      "Browse 100% verified Ugandan call girls in Kampala, Entebbe, Jinja & Mbarara. Real photos, verified direct WhatsApp contacts & discreet hookups.",
+      "Browse reviewed Ugandan call girl listings in Kampala, Entebbe, Jinja & Mbarara. Real photos, verified direct WhatsApp contacts & discreet hookups.",
     url: "https://www.hexescortsug.com/",
     siteName: "Hex Escorts Uganda",
     type: "website",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Hex Escorts Uganda | Verified Companions",
-    description: "Browse 100% verified Ugandan call girls. Real photos, verified WhatsApp contacts & discreet hookups.",
+    description: "Browse reviewed Ugandan call girl listings. Real photos, verified WhatsApp contacts & discreet hookups.",
     images: ["https://www.hexescortsug.com/logo.png"],
   },
   metadataBase: new URL("https://www.hexescortsug.com/"),
