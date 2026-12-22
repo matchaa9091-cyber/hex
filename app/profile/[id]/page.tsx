@@ -1,5 +1,7 @@
 import ProfileDetailPageClient from "@/screens/ProfileDetailPage";
 import { fetchAllProfiles, fetchProfileById } from "@/data/allProfiles";
+import { locationMatches } from "@/lib/locationMatcher";
+import Link from "next/link";
 import type { Metadata, ResolvingMetadata } from 'next';
 import { slugify } from "@/lib/utils";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -95,8 +97,39 @@ export default async function Page({ params }: Props) {
      permanentRedirect(`/profile/${profileSlug}`);
   }
 
-  const canonicalUrl = `https://www.hexescortsug.com/profile/${profileSlug}`;
+  // Internal linking (#7): related companions in the same area plus a link to
+  // the location page. Rendered server-side so crawlers see ordinary <a> tags.
+  let relatedProfiles: ProfileType[] = [];
+  try {
+    const allProfiles = await fetchAllProfiles();
+    relatedProfiles = allProfiles
+      .filter((candidate) => String(candidate.id) !== String(profile.id))
+      .filter((candidate) => locationMatches(candidate.location, profile.location))
+      .slice(0, 8);
+  } catch {
+    relatedProfiles = [];
+  }
+  const locationSlug = (profile.location || "kampala").trim().toLowerCase().replace(/\s+/g, "-");
+  const locationHref = `/escorts-in/${locationSlug}`;
+
   const seo = getProfileSeo(profile);
+
+  // Profile depth (#3): unique, deterministic context per profile instead of a
+  // 170-word template. Fields the owner filled in are used first; the fallback
+  // sentences are derived from the profile's own data.
+  const displayLocation = profile.location || "Kampala";
+  const profileTypeLabel =
+    seo.profileType === "spa" ? "spa" : seo.profileType === "agency" ? "escort agency" : "companion";
+  const servicesList = (profile.services || []).filter(Boolean);
+  const profileIntro = profile.description || profile.shortBio || "";
+  const facts: { label: string; value: string }[] = [];
+  if (profile.age) facts.push({ label: "Age", value: String(profile.age) });
+  if (profile.height) facts.push({ label: "Height", value: profile.height });
+  if (profile.bodyType) facts.push({ label: "Body type", value: profile.bodyType });
+  if (profile.complexion) facts.push({ label: "Complexion", value: profile.complexion });
+  facts.push({ label: "Based in", value: displayLocation });
+
+  const canonicalUrl = `https://www.hexescortsug.com/profile/${profileSlug}`;
   const jsonLd = profile && seo ? {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -138,7 +171,7 @@ export default async function Page({ params }: Props) {
           : seo?.profileType === "agency"
             ? "agency-executive-page"
             : "bg-black"
-      } min-h-screen pt-4 pb-8`}
+      } min-h-screen pt-[88px] sm:pt-[98px] lg:pt-6 pb-8`}
     >
       <div className="container mx-auto px-4">
         <Breadcrumbs items={breadcrumbItems} />
@@ -149,6 +182,64 @@ export default async function Page({ params }: Props) {
           />
         )}
         <ProfileDetailPageClient profileId={id} initialProfile={profile || undefined} />
+
+        <section aria-labelledby="profile-about-heading" className="mt-10 max-w-3xl">
+          <h2 id="profile-about-heading" className="text-base font-bold text-white mb-3">
+            About {profile.name} — {profileTypeLabel} in {displayLocation}
+          </h2>
+          {profileIntro && (
+            <p className="text-sm leading-relaxed text-gray-300 mb-4">{profileIntro}</p>
+          )}
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 mb-4">
+            {facts.map((fact) => (
+              <div key={fact.label} className="rounded-lg border border-gray-800 bg-gray-950/60 px-3 py-2">
+                <dt className="text-[11px] uppercase tracking-wide text-gray-500">{fact.label}</dt>
+                <dd className="text-sm font-semibold text-gray-100">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {servicesList.length > 0 && (
+            <p className="text-sm text-gray-300">
+              <span className="font-semibold text-gray-100">Services offered:</span>{" "}
+              {servicesList.join(", ")}.
+            </p>
+          )}
+          <p className="mt-4 text-sm leading-relaxed text-gray-400">
+            {profile.name} is listed as a {profileTypeLabel} in {displayLocation}, Uganda. Use the
+            contact buttons on this page to message directly — rates and availability are confirmed
+            with {profile.name} before you meet. Browse the{" "}
+            <Link href={locationHref} className="font-semibold text-pink-400 hover:text-pink-300">
+              {displayLocation} escorts page
+            </Link>{" "}
+            for more companions in the same area.
+          </p>
+        </section>
+
+        <nav aria-label="Related links" className="mt-10 border-t border-gray-900/60 pt-6">
+          <h2 className="text-sm font-bold text-white mb-3">
+            More companions in {profile.location}
+          </h2>
+          <p className="mb-4 text-xs text-gray-400">
+            <Link href={locationHref} className="font-semibold text-pink-400 hover:text-pink-300">
+              See all escorts in {profile.location} →
+            </Link>
+          </p>
+          {relatedProfiles.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {relatedProfiles.map((related) => (
+                <li key={related.id}>
+                  <Link
+                    href={`/profile/${slugify(related.name || related.id)}`}
+                    prefetch={false}
+                    className="inline-block rounded-full border border-gray-800 bg-gray-950/60 px-3 py-1.5 text-xs text-gray-300 transition-colors hover:border-pink-500/40 hover:text-pink-300"
+                  >
+                    {related.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </nav>
       </div>
     </main>
   );
