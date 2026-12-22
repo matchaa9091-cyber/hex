@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { MapPin, Search, X } from "lucide-react";
+import { MapPin, Search, X, Flame, Star } from "lucide-react";
 import { ProfileCard } from "@/components/profiles/ProfileCard";
 import { locationMatches } from "@/lib/locationMatcher";
 import type { ProfileType } from "@/types/profile";
@@ -27,6 +27,7 @@ interface LocationProfilesHubProps {
 const KAMPALA = "kampala";
 const INITIAL_PER_GROUP = 8;
 const PAGE_STEP = 12;
+const HIGHLIGHT_LIMIT = 8;
 
 /**
  * Resolve the first hub group a profile belongs to. Kampala claims its
@@ -78,7 +79,6 @@ function rankedGroups(profiles: ProfileType[], cities: HubCity[]): Group[] {
     });
   }
 
-  // Any city the curated list missed but that still owns profiles.
   for (const [slug, bucket] of Array.from(buckets.entries())) {
     if (bySlug.has(slug)) continue;
     if (!bucket.length) continue;
@@ -101,6 +101,21 @@ export function LocationProfilesHub({ profiles, cities }: LocationProfilesHubPro
   const [visibleByGroup, setVisibleByGroup] = useState<Record<string, number>>({});
 
   const normalizedQuery = query.trim().toLowerCase();
+
+  // Recommended (boosted) and VIP highlights sit directly below the search box
+  // and above the location-grouped listings, so the hub opens with the
+  // promoted profiles before the per-city breakdown.
+  const recommended = useMemo(
+    () => profiles.filter((p) => p.isBoosted).slice(0, HIGHLIGHT_LIMIT),
+    [profiles]
+  );
+  const vip = useMemo(
+    () =>
+      profiles
+        .filter((p) => (p.isVip || p.isPinned) && !p.isBoosted)
+        .slice(0, HIGHLIGHT_LIMIT),
+    [profiles]
+  );
 
   const filteredGroups = useMemo(() => {
     return groups
@@ -178,6 +193,47 @@ export function LocationProfilesHub({ profiles, cities }: LocationProfilesHubPro
           {filteredGroups.length === 1 ? "location" : "locations"}
         </p>
       </div>
+
+      {recommended.length > 0 && (
+        <section aria-labelledby="hub-recommended" className="mb-10">
+          <div className="mb-4 flex items-center gap-2">
+            <Flame className="h-4 w-4 text-rose-400 fill-rose-400" />
+            <h3 id="hub-recommended" className="text-base sm:text-lg font-bold text-white">
+              Recommended escorts
+            </h3>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {recommended.map((profile) => (
+              <ProfileCard key={`recommended-${profile.id}`} profile={profile} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {vip.length > 0 && (
+        <section aria-labelledby="hub-vip" className="mb-10">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+              <h3 id="hub-vip" className="text-base sm:text-lg font-bold text-white">
+                VIP escorts
+              </h3>
+            </div>
+            <Link
+              href="/vip"
+              prefetch={false}
+              className="text-xs font-semibold text-amber-400 hover:text-amber-300"
+            >
+              See all VIP escorts →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {vip.map((profile) => (
+              <ProfileCard key={`vip-${profile.id}`} profile={profile} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {filteredGroups.length === 0 ? (
         <p className="rounded-xl border border-gray-800 bg-gray-950/60 p-6 text-center text-sm text-gray-400">

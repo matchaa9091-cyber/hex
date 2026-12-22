@@ -6,6 +6,9 @@ import { CITY_SEO } from "@/data/locationSeo";
 import { KAMPALA_AREAS, locationMatches } from "@/lib/locationMatcher";
 import { categoryPath, CATEGORY_SLUGS } from "@/data/categorySeo";
 import { LocationProfilesHub } from "@/components/LocationProfilesHub";
+import { ProfileCard } from "@/components/profiles/ProfileCard";
+import { getProfileType } from "@/lib/profile-type";
+import type { ProfileType } from "@/types/profile";
 
 // /escorts-in is the national LOCATION INDEX hub: it exists to route visitors
 // (and crawlers) to the city and neighbourhood pages. It is deliberately NOT a
@@ -60,7 +63,7 @@ const CITY_ORDER: { slug: string; name: string }[] = [
 const KAMPALA_NEIGHBOURHOODS = [
   "kololo", "nakasero", "ntinda", "bugolobi", "kisaasi", "muyenga", "munyonyo",
   "makindye", "kasubi", "kawempe", "kyanja", "namasuba", "mengo", "rubaga",
-  "old kampala", "namugongo", "kiwatule", "makerere", "bukoto", "kitende",
+  "old kampala", "namugongo", "kiwatule", "makere", "bukoto", "kitende",
 ];
 
 function titleCase(value: string) {
@@ -71,7 +74,7 @@ function titleCase(value: string) {
 }
 
 export default async function EscortsInHubPage() {
-  let profiles: any[] = [];
+  let profiles: ProfileType[] = [];
   const seed = getGlobalShuffleSeed();
   try {
     // NOTE (2026-12-19): must NOT pass `fresh=true` here. That path uses a
@@ -101,6 +104,9 @@ export default async function EscortsInHubPage() {
     blurb: CITY_SEO[city.slug]?.intro ?? null,
   }));
 
+  // Spa cards sit above the search box on the hub, mirroring the homepage strip.
+  const spaProfiles = profiles.filter((p) => getProfileType(p) === "spa").slice(0, 6);
+
   const breadcrumbItems = [
     { label: "Escorts in Uganda", href: "/escorts-in", current: true },
   ];
@@ -123,7 +129,34 @@ export default async function EscortsInHubPage() {
           </p>
         </header>
 
-        <LocationProfilesHub profiles={profiles as any} cities={CITY_ORDER} />
+        {spaProfiles.length > 0 && (
+          <section aria-labelledby="hub-spas" className="mb-10">
+            <div className="mb-4 flex items-end justify-between gap-2">
+              <div>
+                <h2 id="hub-spas" className="text-lg sm:text-xl font-bold text-white">
+                  Spas &amp; massage centres
+                </h2>
+                <p className="text-xs text-gray-400">
+                  Verified parlours and massage spas around the country.
+                </p>
+              </div>
+              <Link
+                href="/spas"
+                prefetch={false}
+                className="shrink-0 text-xs font-semibold text-pink-400 hover:text-pink-300"
+              >
+                See all spas →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {spaProfiles.map((profile) => (
+                <ProfileCard key={`spa-${profile.id}`} profile={profile} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <LocationProfilesHub profiles={profiles} cities={CITY_ORDER} />
 
         <section aria-labelledby="cities-heading" className="mb-12">
           <h2 id="cities-heading" className="text-lg sm:text-xl font-bold text-white mb-1">
